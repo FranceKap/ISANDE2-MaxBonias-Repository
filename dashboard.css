@@ -1,0 +1,575 @@
+:root {
+    --navy: #082d63;
+    --blue-800: #0d4f9e;
+    --blue-700: #1265c5;
+    --blue-100: #e8f3ff;
+    --blue-50: #f7fbff;
+    --text: #172b4d;
+    --muted: #718096;
+    --line: #e2eaf3;
+    --white: #fff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    min-width: 320px;
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    color: var(--text);
+    background: var(--blue-50);
+    font-family: "DM Sans", Arial, sans-serif;
+}
+
+button,
+a {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.dashboard-layout {
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: fixed;
+    z-index: 20;
+    inset: 0 auto 0 0;
+    display: flex;
+    flex-direction: column;
+    width: 248px;
+    padding: 20px 12px 15px;
+    border-right: 1px solid var(--line);
+    background: var(--white);
+    transition: width 200ms ease, transform 200ms ease;
+}
+
+.sidebar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 43px;
+    padding: 0 5px 27px;
+}
+
+.company {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 10px;
+    color: var(--navy);
+    font-family: "Manrope", Arial, sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.company-mark {
+    display: grid;
+    flex: 0 0 33px;
+    width: 33px;
+    height: 33px;
+    place-items: center;
+    border-radius: 9px;
+    color: var(--white);
+    background: var(--blue-700);
+    font-size: .93rem;
+}
+
+.company-name {
+    overflow: hidden;
+}
+
+.sidebar-toggle {
+    display: grid;
+    width: 31px;
+    height: 31px;
+    flex: 0 0 auto;
+    margin-left: 5px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: #58708e;
+    background: var(--white);
+}
+
+.sidebar-toggle:hover {
+    color: var(--blue-700);
+    background: var(--blue-50);
+}
+
+.sidebar-toggle svg {
+    width: 17px;
+    height: 17px;
+    transition: transform 200ms ease;
+}
+
+.side-nav {
+    display: grid;
+    gap: 4px;
+}
+
+.nav-item,
+.logout-button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    gap: 13px;
+    padding: 0 12px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    color: #6f8199;
+    background: transparent;
+    font-size: .88rem;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 150ms ease, background 150ms ease;
+}
+
+.nav-item svg,
+.logout-button svg {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.nav-item:hover,
+.logout-button:hover {
+    color: var(--blue-700);
+    background: var(--blue-50);
+}
+
+.nav-item.active {
+    color: var(--blue-700);
+    background: #e9f3ff;
+}
+
+.sidebar-bottom {
+    display: grid;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid #edf1f6;
+}
+
+.logout-button {
+    color: #79899e;
+}
+
+.logout-button:hover {
+    color: #b33b46;
+    background: #fff3f4;
+}
+
+.main-area {
+    min-height: 100vh;
+    margin-left: 248px;
+    transition: margin-left 200ms ease;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 76px;
+    padding: 0 clamp(22px, 4vw, 52px);
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, .96);
+}
+
+.page-location {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #91a0b3;
+    font-size: .82rem;
+}
+
+.page-location strong {
+    color: #526986;
+    font-weight: 700;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.philippine-clock {
+    display: flex;
+    align-items: center;
+    min-width: 162px;
+    gap: 9px;
+    padding: 7px 12px;
+    border: 1px solid #d7e7f8;
+    border-radius: 8px;
+    color: var(--blue-700);
+    background: #f1f8ff;
+}
+
+.philippine-clock>svg {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+}
+
+.philippine-clock div {
+    display: grid;
+    gap: 1px;
+}
+
+.philippine-clock span {
+    color: #204c7d;
+    font-size: .85rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.philippine-clock small {
+    color: #7590ad;
+    font-size: .62rem;
+    font-weight: 600;
+}
+
+.round-button {
+    position: relative;
+    display: grid;
+    width: 37px;
+    height: 37px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    color: #667b95;
+    background: transparent;
+}
+
+.round-button:hover {
+    color: var(--blue-700);
+    background: var(--blue-50);
+}
+
+.round-button svg {
+    width: 21px;
+    height: 21px;
+}
+
+.round-button i {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--white);
+    border-radius: 50%;
+    background: #e25762;
+}
+
+.user-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 8px;
+    color: #3c526f;
+    background: transparent;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.user-button:hover {
+    background: var(--blue-50);
+}
+
+.user-avatar {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 50%;
+    color: #0755ac;
+    background: #d9edff;
+    font-size: .75rem;
+}
+
+.user-button svg {
+    width: 15px;
+    height: 15px;
+    color: #8494a8;
+}
+
+.workspace {
+    min-height: calc(100vh - 76px);
+    padding: clamp(30px, 5vw, 62px) clamp(22px, 5vw, 68px);
+    background: var(--blue-50);
+}
+
+.workspace-label {
+    margin: 0 0 7px;
+    color: var(--blue-700);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+
+.workspace h1 {
+    margin: 0;
+    font-family: "Manrope", Arial, sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -.055em;
+    line-height: 1.18;
+}
+
+.heading-rule {
+    width: min(100%, 900px);
+    height: 1px;
+    margin-top: 20px;
+    background: linear-gradient(90deg, #bcc9d8 0%, #dfe7ef 60%, transparent 100%);
+}
+
+.mobile-menu,
+.mobile-scrim {
+    display: none;
+}
+
+.sidebar-collapsed .sidebar {
+    width: 76px;
+    padding-right: 12px;
+    padding-left: 12px;
+}
+
+.sidebar-collapsed .main-area {
+    margin-left: 76px;
+}
+
+.sidebar-collapsed .company-name,
+.sidebar-collapsed .nav-item span,
+.sidebar-collapsed .logout-button span {
+    display: none;
+}
+
+.sidebar-collapsed .sidebar-heading {
+    justify-content: center;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.sidebar-collapsed .company {
+    flex: 0 0 auto;
+}
+
+.sidebar-collapsed .desktop-toggle {
+    position: absolute;
+    top: 26px;
+    right: -15px;
+    border-color: #d4e1ef;
+    box-shadow: 0 2px 7px rgba(18, 56, 98, .1);
+}
+
+.sidebar-collapsed .desktop-toggle svg {
+    transform: rotate(180deg);
+}
+
+.sidebar-collapsed .nav-item,
+.sidebar-collapsed .logout-button {
+    justify-content: center;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.sidebar-collapsed .nav-item {
+    position: relative;
+}
+
+.sidebar-collapsed .nav-item::after,
+.sidebar-collapsed .logout-button::after {
+    position: absolute;
+    left: 57px;
+    display: none;
+    padding: 5px 7px;
+    border-radius: 5px;
+    color: var(--white);
+    background: #263f60;
+    box-shadow: 0 4px 12px rgba(20, 43, 78, .14);
+    font-size: .68rem;
+    font-weight: 600;
+    content: attr(data-tooltip);
+}
+
+.sidebar-collapsed .nav-item:hover::after,
+.sidebar-collapsed .logout-button:hover::after {
+    display: block;
+}
+
+.sidebar-collapsed .nav-item:nth-child(1)::after {
+    content: "Dashboard";
+}
+
+.sidebar-collapsed .nav-item:nth-child(2)::after {
+    content: "Trips";
+}
+
+.sidebar-collapsed .nav-item:nth-child(3)::after {
+    content: "Drivers";
+}
+
+.sidebar-collapsed .nav-item:nth-child(4)::after {
+    content: "Payroll";
+}
+
+.sidebar-collapsed .nav-item:nth-child(5)::after {
+    content: "Reports";
+}
+
+.sidebar-collapsed .sidebar-bottom .nav-item::after {
+    content: "Settings";
+}
+
+.sidebar-collapsed .logout-button::after {
+    content: "Log out";
+}
+
+@media (max-width:760px) {
+    .sidebar {
+        width: 248px;
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+        box-shadow: 9px 0 30px rgba(11, 42, 81, .18);
+    }
+
+    .desktop-toggle {
+        display: none;
+    }
+
+    .main-area,
+    .sidebar-collapsed .main-area {
+        margin-left: 0;
+    }
+
+    .sidebar-collapsed .sidebar {
+        width: 248px;
+        padding: 20px 12px 15px;
+    }
+
+    .sidebar-collapsed .company-name,
+    .sidebar-collapsed .nav-item span,
+    .sidebar-collapsed .logout-button span {
+        display: inline;
+    }
+
+    .sidebar-collapsed .sidebar-heading {
+        justify-content: space-between;
+        padding: 0 5px 27px;
+    }
+
+    .sidebar-collapsed .company {
+        flex: auto;
+    }
+
+    .sidebar-collapsed .nav-item,
+    .sidebar-collapsed .logout-button {
+        justify-content: flex-start;
+        padding: 0 12px;
+    }
+
+    .mobile-scrim.mobile-visible {
+        position: fixed;
+        z-index: 15;
+        inset: 0;
+        display: block;
+        background: rgba(7, 30, 63, .36);
+    }
+
+    .mobile-menu {
+        display: block;
+        width: 38px;
+        height: 38px;
+        padding: 9px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+    }
+
+    .mobile-menu:hover {
+        background: var(--blue-50);
+    }
+
+    .mobile-menu span {
+        display: block;
+        width: 19px;
+        height: 2px;
+        margin: 4px 0;
+        border-radius: 2px;
+        background: #526b88;
+    }
+
+    .topbar {
+        min-height: 65px;
+        padding: 0 17px;
+    }
+
+    .page-location {
+        display: none;
+    }
+
+    .topbar-actions {
+        margin-left: auto;
+    }
+
+    .workspace {
+        min-height: calc(100vh - 65px);
+        padding: 35px 23px;
+    }
+
+    .workspace h1 {
+        font-size: 1.7rem;
+    }
+}
+
+@media (max-width:500px) {
+    .philippine-clock {
+        min-width: auto;
+        padding: 6px 8px;
+    }
+
+    .philippine-clock small {
+        display: none;
+    }
+
+    .user-name,
+    .user-button>svg {
+        display: none;
+    }
+
+    .topbar-actions {
+        gap: 5px;
+    }
+
+    .workspace {
+        padding: 30px 20px;
+    }
+}
