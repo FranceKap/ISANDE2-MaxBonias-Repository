@@ -1,0 +1,73 @@
+const form = document.querySelector("#sign-in-form");
+const email = document.querySelector("#email");
+const password = document.querySelector("#password");
+const passwordToggle = document.querySelector(".password-toggle");
+const status = document.querySelector("#form-status");
+
+passwordToggle.addEventListener("click", () => {
+  const showPassword = password.type === "password";
+  password.type = showPassword ? "text" : "password";
+  passwordToggle.classList.toggle("password-visible", showPassword);
+  passwordToggle.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+  passwordToggle.setAttribute("aria-pressed", String(showPassword));
+});
+
+function setError(input, message) {
+  const group = input.closest(".field-group");
+  group.classList.toggle("has-error", Boolean(message));
+  group.querySelector(".field-error").textContent = message;
+}
+
+function validate() {
+  let valid = true;
+  const cleanEmail = email.value.trim();
+
+  if (!cleanEmail) {
+    setError(email, "Enter your email address.");
+    valid = false;
+  } else if (!email.validity.valid) {
+    setError(email, "Enter a valid email address.");
+    valid = false;
+  } else {
+    setError(email, "");
+  }
+
+  if (!password.value) {
+    setError(password, "Enter your password.");
+    valid = false;
+  } else if (password.value.length < 6) {
+    setError(password, "Your password must have at least 6 characters.");
+    valid = false;
+  } else {
+    setError(password, "");
+  }
+
+  return valid;
+}
+
+[email, password].forEach((input) => {
+  input.addEventListener("input", () => {
+    if (input.closest(".field-group").classList.contains("has-error")) validate();
+  });
+});
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  status.textContent = "";
+
+  if (!validate()) {
+    form.querySelector(".has-error input").focus();
+    return;
+  }
+
+  const button = form.querySelector(".sign-in-button");
+  button.disabled = true;
+  button.querySelector("span").textContent = "Signing in...";
+
+  window.setTimeout(() => {
+    status.textContent = "Details verified. Opening your dashboard...";
+    button.disabled = false;
+    button.querySelector("span").textContent = "Sign in";
+    window.setTimeout(() => { window.location.href = "dashboard.html"; }, 300);
+  }, 650);
+});
