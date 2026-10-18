@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Driver Profile | Neotrax Cargo Movers</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <div class="dashboard-layout" id="dashboard-layout">
+      <!-- Standard Sidebar (Omitted for brevity) -->
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <div class="sidebar-heading">
+                <a class="company" href="dashboard.html" aria-label="Company Name dashboard home">
+                    <span class="company-mark" aria-hidden="true">C</span>
+                    <span class="company-name">Company Name</span>
+                </a>
+                <button class="sidebar-toggle desktop-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m14 7-5 5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+
+            <nav class="side-nav">
+                <a class="nav-item" href="dashboard.html">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item" href="trips_log.html">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5h12v10h-12zM15.5 10h2.8l2.2 2.7v3.8h-5zM7.2 18.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8ZM17.2 18.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    <span>Trips</span>
+                </a>
+                <a class="nav-item active" href="drivers.html" aria-current="page">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 20c.5-3.4 2.6-5.3 6.5-5.3s6 1.9 6.5 5.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span>Drivers</span>
+                </a>
+                <a class="nav-item" href="#payroll">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9h17M7.5 14h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span>Payroll</span>
+                </a>
+                <a class="nav-item" href="#reports">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 19.5V11M10 19.5V4.5M15 19.5v-7M20 19.5V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 19.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span>Reports</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a class="nav-item" href="#settings">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="m19.4 15 .1.1 1.25.95-2.1 3.65-1.45-.6-.1.05-1.1.45-.2 1.55H11.6l-.2-1.55-1.1-.45-.1-.05-1.45.6-2.1-3.65 1.25-.95.1-.1-.1-1.2-.1-.1-1.25-.95 2.1-3.65 1.45.6.1-.05 1.1-.45.2-1.55h4.2l.2 1.55 1.1.45.1.05 1.45-.6 2.1 3.65-1.25.95-.1.1.1 1.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                    <span>Settings</span>
+                </a>
+                <button class="logout-button" type="button" title="Log out">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M10.5 5H6.75A1.75 1.75 0 0 0 5 6.75v10.5A1.75 1.75 0 0 0 6.75 19h3.75M14 8l4 4-4 4M18 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Log out</span>
+                </button>
+            </div>
+        </aside>
+
+      <main class="main-area">
+        <!-- Standard Topbar (Omitted for brevity) -->
+        <header class="topbar">...</header>
+
+
+
+
+        <section class="workspace">
+          <a href="drivers.html" class="back-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Back to Driver Roster
+          </a>
+
+          <!-- Functional Profile Header -->
+          <div class="profile-card">
+            <div class="profile-avatar">CD</div>
+            <div class="profile-info">
+              <h2 class="profile-name">Cardo Dalisay</h2>
+              <div class="profile-detail-grid">
+                <div class="detail-item">
+                  <span class="detail-label">Employee ID</span>
+                  <span class="detail-value">EMP-4933</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Age</span>
+                  <span class="detail-value">41</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Date of Hire</span>
+                  <span class="detail-value">04/24/1997</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Gender</span>
+                  <span class="detail-value">Male</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">License Expiry</span>
+                  <span class="detail-value">12/21/2026 <span class="badge warning" style="margin-left: 6px;">Approaching</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Functional Metric Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="detail-label">Total Trips Done</span>
+              <span class="stat-card-value">4</span>
+            </div>
+            <div class="stat-card">
+              <span class="detail-label">Distance Travelled</span>
+              <span class="stat-card-value">362 <span style="font-size: 1.2rem; color: var(--muted);">KM</span></span>
+            </div>
+            <div class="stat-card">
+              <span class="detail-label">Current Status</span>
+              <span class="stat-card-value" style="color: #138048;">Available</span>
+            </div>
+          </div>
+
+          <!-- Functional Trip History Table -->
+          <div class="data-card">
+            <div class="table-toolbar">
+              <h3 style="margin: 0; font-size: 1.1rem; color: var(--navy);">Recent Route History</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Origin &rarr; Destination</th>
+                    <th>Distance Travelled</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>2025-07-21</td>
+                    <td>Manila &rarr; Pampanga</td>
+                    <td>85 KM</td>
+                    <td><span class="badge success">Completed</span></td>
+                  </tr>
+                  <tr>
+                    <td>2025-07-21</td>
+                    <td>Pampanga &rarr; Tarlac</td>
+                    <td>66 KM</td>
+                    <td><span class="badge success">Completed</span></td>
+                  </tr>
+                  <tr>
+                    <td>2025-07-22</td>
+                    <td>Tarlac &rarr; Baguio</td>
+                    <td>122 KM</td>
+                    <td><span class="badge success">Completed</span></td>
+                  </tr>
+                  <tr>
+                    <td>2025-07-22</td>
+                    <td>Baguio &rarr; La Union</td>
+                    <td>69 KM</td>
+                    <td><span class="badge success">Completed</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+      </main>
+    </div>
+    <script src="dashboard.js"></script>
+  </body>
+</html>
