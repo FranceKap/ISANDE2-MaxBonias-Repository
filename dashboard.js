@@ -4,6 +4,9 @@ const sidebar = document.querySelector("#sidebar");
 const scrim = document.querySelector("#mobile-scrim");
 const desktopToggle = document.querySelector(".desktop-toggle");
 const mobileMenu = document.querySelector("#mobile-menu");
+const timeDisplay = document.querySelector("#ph-time");
+const greeting = document.querySelector("#greeting");
+const trackerUpdated = document.querySelector("#tracker-updated");
 
 function getManilaHour() {
   const hour = new Intl.DateTimeFormat("en-US", {
@@ -15,20 +18,34 @@ function getManilaHour() {
 }
 
 function updatePhilippineTime() {
+  if (!timeDisplay) return;
+
   const now = new Date();
-  document.querySelector("#ph-time").textContent = new Intl.DateTimeFormat("en-PH", {
+  timeDisplay.textContent = new Intl.DateTimeFormat("en-PH", {
     timeZone: MANILA_TIME_ZONE,
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
   }).format(now);
 
+  if (!greeting) return;
   const hour = getManilaHour();
   const partOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-  document.querySelector("#greeting").textContent = `Good ${partOfDay}, Ping!`;
+  greeting.textContent = `Good ${partOfDay}, Ping!`;
+
+  if (trackerUpdated) {
+    trackerUpdated.textContent = new Intl.DateTimeFormat("en-PH", {
+      timeZone: MANILA_TIME_ZONE,
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(now);
+  }
 }
 
 function setDesktopSidebar(collapsed) {
+  if (!layout || !desktopToggle) return;
+
   layout.classList.toggle("sidebar-collapsed", collapsed);
   desktopToggle.setAttribute("aria-expanded", String(!collapsed));
   desktopToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
@@ -40,6 +57,8 @@ function setDesktopSidebar(collapsed) {
 }
 
 function setMobileSidebar(open) {
+  if (!sidebar || !scrim || !mobileMenu) return;
+
   sidebar.classList.toggle("mobile-open", open);
   scrim.classList.toggle("mobile-visible", open);
   mobileMenu.setAttribute("aria-expanded", String(open));
@@ -54,6 +73,6 @@ try {
 } catch {
   // Browser storage can be unavailable when opening a local file directly.
 }
-desktopToggle.addEventListener("click", () => setDesktopSidebar(!layout.classList.contains("sidebar-collapsed")));
-mobileMenu.addEventListener("click", () => setMobileSidebar(!sidebar.classList.contains("mobile-open")));
-scrim.addEventListener("click", () => setMobileSidebar(false));
+desktopToggle?.addEventListener("click", () => setDesktopSidebar(!layout.classList.contains("sidebar-collapsed")));
+mobileMenu?.addEventListener("click", () => setMobileSidebar(!sidebar.classList.contains("mobile-open")));
+scrim?.addEventListener("click", () => setMobileSidebar(false));

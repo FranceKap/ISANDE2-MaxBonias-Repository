@@ -36,7 +36,7 @@
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 20c.5-3.4 2.6-5.3 6.5-5.3s6 1.9 6.5 5.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                   <span>Drivers</span>
               </a>
-              <a class="nav-item" href="#payroll">
+              <a class="nav-item" href="payroll.html">
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9h17M7.5 14h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                   <span>Payroll</span>
               </a>
@@ -84,8 +84,140 @@
         <section class="workspace" aria-labelledby="greeting">
           <p class="workspace-label">Dashboard</p>
           <h1 id="greeting">Good morning, Ping!</h1>
+          <p class="page-subtitle">Here's your fleet overview for July 21 &ndash; 31, 2025.</p>
           <div class="heading-rule"></div>
-          <!-- Dashboard widgets will be added here in a later step. -->
+
+          <!-- Key Metrics -->
+          <div class="stats-grid dashboard-stats">
+            <div class="stat-card accent-green">
+              <div class="stat-card-head">
+                <span class="stat-card-icon">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9h17M7.5 14h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </span>
+                <span class="detail-label">Total Payroll</span>
+              </div>
+              <span class="stat-card-value">&#8369;70,800</span>
+              <span class="stat-note">Jul 21&ndash;31 &middot; 8 drivers</span>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-card-head">
+                <span class="stat-card-icon">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5h12v10h-12zM15.5 10h2.8l2.2 2.7v3.8h-5zM7.2 18.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8ZM17.2 18.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="detail-label">Total Trips Logged</span>
+              </div>
+              <span class="stat-card-value">47</span>
+              <span class="stat-note">This pay period</span>
+            </div>
+
+            <div class="stat-card accent-orange">
+              <div class="stat-card-head">
+                <span class="stat-card-icon">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="10.5" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 21c-4.4-2.9-7-6.1-7-9.4a7 7 0 0 1 14 0c0 3.3-2.6 6.5-7 9.4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="detail-label">Total Mileage</span>
+              </div>
+              <span class="stat-card-value">2,812 <span class="stat-unit">KM</span></span>
+              <span class="stat-note">Across all trips logged</span>
+            </div>
+
+            <div class="stat-card accent-teal">
+              <div class="stat-card-head">
+                <span class="stat-card-icon">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 20c.5-3.4 2.6-5.3 6.5-5.3s6 1.9 6.5 5.3M15.5 10.5l1.6 1.6 2.6-2.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="detail-label">Total Drivers Paid</span>
+              </div>
+              <span class="stat-card-value">4 <span class="stat-unit">of 8</span></span>
+              <span class="stat-note">Settled this pay period</span>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Attention Panel -->
+            <div class="data-card attention-card">
+              <div class="attention-header">
+                <div>
+                  <h3 class="panel-title">Attention Panel</h3>
+                  <p class="panel-subtitle">Items that need your review</p>
+                </div>
+                <span class="badge danger">5 open</span>
+              </div>
+              <ul class="attention-list">
+                <li class="attention-item">
+                  <span class="attention-dot danger" aria-hidden="true"></span>
+                  <div class="attention-body">
+                    <div class="attention-title">
+                      <strong>3 drivers missing trip logs</strong>
+                      <span class="badge danger">3</span>
+                    </div>
+                    <p class="attention-desc">No submitted logs for Jul 21&ndash;31.</p>
+                    <a class="attention-link" href="trips_log.html">Review logs &rarr;</a>
+                  </div>
+                </li>
+                <li class="attention-item">
+                  <span class="attention-dot warning" aria-hidden="true"></span>
+                  <div class="attention-body">
+                    <div class="attention-title">
+                      <strong>2 drivers with pending cash advances</strong>
+                      <span class="badge warning">2</span>
+                    </div>
+                    <p class="attention-desc">Unsettled advances carried from last period.</p>
+                    <a class="attention-link" href="payroll.html">View payroll &rarr;</a>
+                  </div>
+                </li>
+                <li class="attention-item">
+                  <span class="attention-dot warning" aria-hidden="true"></span>
+                  <div class="attention-body">
+                    <div class="attention-title">
+                      <strong>1 driver license expiring soon</strong>
+                      <span class="badge warning">1</span>
+                    </div>
+                    <p class="attention-desc">Expires within 30 days.</p>
+                    <a class="attention-link" href="drivers.html">Check drivers &rarr;</a>
+                  </div>
+                </li>
+                <li class="attention-item">
+                  <span class="attention-dot info" aria-hidden="true"></span>
+                  <div class="attention-body">
+                    <div class="attention-title">
+                      <strong>1 driver exceeded 16 hours</strong>
+                      <span class="badge info">1</span>
+                    </div>
+                    <p class="attention-desc">Review rest-period compliance.</p>
+                    <a class="attention-link" href="trips_log.html">Review hours &rarr;</a>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Live Driver Tracker -->
+            <div class="data-card tracker-card">
+              <div class="tracker-header">
+                <div class="tracker-header-text">
+                  <h3 class="panel-title">Live Driver Tracker</h3>
+                  <p class="panel-subtitle">Metro Manila area</p>
+                </div>
+                <span class="tracker-status">
+                  <span class="attention-dot info" aria-hidden="true"></span>
+                  GPS pending
+                </span>
+              </div>
+              <div class="map-wrap">
+                <iframe
+                  class="map-frame"
+                  src="https://maps.google.com/maps?q=Metro%20Manila%2C%20Philippines&t=&z=11&ie=UTF8&iwloc=&output=embed"
+                  loading="lazy"
+                  title="Live driver tracker map of Metro Manila"
+                  allowfullscreen></iframe>
+              </div>
+              <div class="tracker-footer">
+                <span>Last updated: <strong id="tracker-updated">--:-- --</strong></span>
+                <span class="muted-action">Source: Google Maps</span>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
     </div>
