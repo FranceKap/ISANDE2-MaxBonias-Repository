@@ -25,7 +25,7 @@ function updatePhilippineTime() {
 
   const hour = getManilaHour();
   const partOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-  document.querySelector("#greeting").textContent = `Good ${partOfDay}, Ping!`;
+  document.querySelector("#greeting").textContent = `Good ${partOfDay}, Bwent!`;
 }
 
 function setDesktopSidebar(collapsed) {

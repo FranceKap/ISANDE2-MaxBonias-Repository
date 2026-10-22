@@ -62,12 +62,12 @@ form.addEventListener("submit", (event) => {
 
   const button = form.querySelector(".sign-in-button");
   button.disabled = true;
-  button.querySelector("span").textContent = "Signing in...";
+  button.querySelector("span").textContent = "Signing in…";
 
   window.setTimeout(() => {
     status.textContent = "Details verified. Opening your dashboard...";
     button.disabled = false;
     button.querySelector("span").textContent = "Sign in";
-    window.setTimeout(() => { window.location.href = "dashboard.html"; }, 300);
+    window.setTimeout(() => { window.location.href = "pages/dashboard.html"; }, 300);
   }, 650);
 });

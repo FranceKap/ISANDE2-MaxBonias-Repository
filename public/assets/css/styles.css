@@ -12,9 +12,13 @@
   --white: #ffffff;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-html { min-height: 100%; }
+html {
+  min-height: 100%;
+}
 
 body {
   min-height: 100vh;
@@ -24,7 +28,10 @@ body {
   font-family: "DM Sans", Arial, sans-serif;
 }
 
-button, input { font: inherit; }
+button,
+input {
+  font: inherit;
+}
 
 .login-layout {
   display: grid;
@@ -47,7 +54,9 @@ button, input { font: inherit; }
   text-transform: uppercase;
 }
 
-h2 { font-family: "Manrope", Arial, sans-serif; }
+h2 {
+  font-family: "Manrope", Arial, sans-serif;
+}
 
 .signin-area {
   display: grid;
@@ -64,9 +73,13 @@ h2 { font-family: "Manrope", Arial, sans-serif; }
   box-shadow: 0 22px 45px rgba(10, 64, 139, 0.17);
 }
 
-.form-heading { margin-bottom: 34px; }
+.form-heading {
+  margin-bottom: 34px;
+}
 
-.eyebrow { color: #b8dcff; }
+.eyebrow {
+  color: #b8dcff;
+}
 
 .welcome-dot {
   display: inline-block;
@@ -84,13 +97,15 @@ h2 { font-family: "Manrope", Arial, sans-serif; }
   line-height: 1.16;
 }
 
-.form-heading > p:last-child {
+.form-heading>p:last-child {
   margin: 10px 0 0;
   color: #d3e8ff;
   font-size: 0.95rem;
 }
 
-.field-group { margin-bottom: 21px; }
+.field-group {
+  margin-bottom: 21px;
+}
 
 .label-row {
   display: flex;
@@ -104,14 +119,18 @@ label {
   font-weight: 700;
 }
 
-.label-row a, .support-text a {
+.label-row a,
+.support-text a {
   color: #b8dcff;
   font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
 }
 
-.label-row a:hover, .support-text a:hover { text-decoration: underline; }
+.label-row a:hover,
+.support-text a:hover {
+  text-decoration: underline;
+}
 
 .input-wrap {
   position: relative;
@@ -129,7 +148,7 @@ label {
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
 }
 
-.input-wrap > svg {
+.input-wrap>svg {
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
@@ -137,7 +156,9 @@ label {
   color: #8190a5;
 }
 
-input[type="email"], input[type="password"], input[type="text"] {
+input[type="email"],
+input[type="password"],
+input[type="text"] {
   width: 100%;
   height: 51px;
   padding: 0 15px 0 12px;
@@ -148,7 +169,9 @@ input[type="email"], input[type="password"], input[type="text"] {
   font-size: 0.94rem;
 }
 
-input::placeholder { color: #99a4b3; }
+input::placeholder {
+  color: #99a4b3;
+}
 
 .password-toggle {
   display: grid;
@@ -165,11 +188,27 @@ input::placeholder { color: #99a4b3; }
   background: transparent;
 }
 
-.password-toggle:hover { color: var(--blue-700); background: var(--blue-50); }
-.password-toggle svg { width: 19px; height: 19px; }
-.eye-closed { display: none; }
-.password-visible .eye-open { display: none; }
-.password-visible .eye-closed { display: block; }
+.password-toggle:hover {
+  color: var(--blue-700);
+  background: var(--blue-50);
+}
+
+.password-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+.eye-closed {
+  display: none;
+}
+
+.password-visible .eye-open {
+  display: none;
+}
+
+.password-visible .eye-closed {
+  display: block;
+}
 
 .field-error {
   min-height: 17px;
@@ -178,7 +217,9 @@ input::placeholder { color: #99a4b3; }
   font-size: 0.76rem;
 }
 
-.has-error .input-wrap { border-color: var(--danger); }
+.has-error .input-wrap {
+  border-color: var(--danger);
+}
 
 .remember-me {
   display: flex;
@@ -191,7 +232,12 @@ input::placeholder { color: #99a4b3; }
   font-weight: 500;
 }
 
-.remember-me input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.remember-me input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
 
 .checkbox {
   display: grid;
@@ -205,10 +251,26 @@ input::placeholder { color: #99a4b3; }
   transition: background 150ms ease, border-color 150ms ease;
 }
 
-.checkbox svg { display: none; width: 13px; height: 13px; }
-.remember-me input:checked + .checkbox { border-color: var(--white); background: var(--white); color: var(--blue-700); }
-.remember-me input:checked + .checkbox svg { display: block; }
-.remember-me input:focus-visible + .checkbox { outline: 3px solid rgba(25, 118, 210, 0.2); outline-offset: 2px; }
+.checkbox svg {
+  display: none;
+  width: 13px;
+  height: 13px;
+}
+
+.remember-me input:checked+.checkbox {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--blue-700);
+}
+
+.remember-me input:checked+.checkbox svg {
+  display: block;
+}
+
+.remember-me input:focus-visible+.checkbox {
+  outline: 3px solid rgba(25, 118, 210, 0.2);
+  outline-offset: 2px;
+}
 
 .sign-in-button {
   display: flex;
@@ -228,21 +290,65 @@ input::placeholder { color: #99a4b3; }
   transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
 }
 
-.sign-in-button:hover { box-shadow: 0 12px 24px rgba(3, 40, 93, 0.32); background: #f2f8ff; transform: translateY(-1px); }
-.sign-in-button:active { box-shadow: 0 5px 12px rgba(3, 40, 93, 0.2); transform: translateY(1px); }
-.sign-in-button svg { width: 19px; height: 19px; }
-.sign-in-button:disabled { cursor: wait; opacity: 0.76; transform: none; }
+.sign-in-button:hover {
+  box-shadow: 0 12px 24px rgba(3, 40, 93, 0.32);
+  background: #f2f8ff;
+  transform: translateY(-1px);
+}
 
-.form-status { min-height: 18px; margin: 12px 0 -2px; color: #c8ffdc; font-size: 0.82rem; text-align: center; }
-.support-text { margin: 30px 0 0; color: #d3e8ff; font-size: 0.86rem; text-align: center; }
+.sign-in-button:active {
+  box-shadow: 0 5px 12px rgba(3, 40, 93, 0.2);
+  transform: translateY(1px);
+}
+
+.sign-in-button svg {
+  width: 19px;
+  height: 19px;
+}
+
+.sign-in-button:disabled {
+  cursor: wait;
+  opacity: 0.76;
+  transform: none;
+}
+
+.form-status {
+  min-height: 18px;
+  margin: 12px 0 -2px;
+  color: #c8ffdc;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.support-text {
+  margin: 30px 0 0;
+  color: #d3e8ff;
+  font-size: 0.86rem;
+  text-align: center;
+}
 
 @media (max-width: 760px) {
-  .login-layout { display: block; }
-  .brand-panel { min-height: 240px; }
-  .signin-area { min-height: auto; padding: 54px 17px 42px; }
+  .login-layout {
+    display: block;
+  }
+
+  .brand-panel {
+    min-height: 240px;
+  }
+
+  .signin-area {
+    min-height: auto;
+    padding: 54px 17px 42px;
+  }
 }
 
 @media (max-width: 390px) {
-  .brand-panel { min-height: 200px; }
-  .signin-area { padding-right: 22px; padding-left: 22px; }
+  .brand-panel {
+    min-height: 200px;
+  }
+
+  .signin-area {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
 }
