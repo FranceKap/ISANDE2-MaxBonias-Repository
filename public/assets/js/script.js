@@ -53,6 +53,7 @@ function validate() {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  status.classList.remove("error");
   status.textContent = "";
 
   if (!validate()) {
@@ -62,12 +63,28 @@ form.addEventListener("submit", (event) => {
 
   const button = form.querySelector(".sign-in-button");
   button.disabled = true;
-  button.querySelector("span").textContent = "Signing in…";
+  button.querySelector("span").textContent = "Signing in...";
 
-  window.setTimeout(() => {
-    status.textContent = "Details verified. Opening your dashboard...";
-    button.disabled = false;
-    button.querySelector("span").textContent = "Sign in";
-    window.setTimeout(() => { window.location.href = "pages/dashboard.html"; }, 300);
-  }, 650);
+  window.supabaseReady
+    .then(async (supabaseClient) => {
+      if (!supabaseClient) {
+        throw new Error("Unable to connect to the secure sign-in service.");
+      }
+
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: email.value.trim(),
+        password: password.value,
+      });
+
+      if (error) throw error;
+
+      status.textContent = "Signed in. Opening your dashboard...";
+      window.setTimeout(() => { window.location.href = "pages/dashboard.html"; }, 300);
+    })
+    .catch((error) => {
+      status.classList.add("error");
+      status.textContent = error.message || "We could not sign you in. Please try again.";
+      button.disabled = false;
+      button.querySelector("span").textContent = "Sign in";
+    });
 });
