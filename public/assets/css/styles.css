@@ -320,6 +320,10 @@ input::placeholder {
   text-align: center;
 }
 
+.form-status.error {
+  color: #ffd3d8;
+}
+
 .support-text {
   margin: 30px 0 0;
   color: #d3e8ff;
