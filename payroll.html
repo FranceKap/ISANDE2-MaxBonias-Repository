@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Driver payroll summary and payout management." />
+    <title>Payroll | Neotrax Cargo Movers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <div class="dashboard-layout" id="dashboard-layout">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <div class="sidebar-heading">
+          <a class="company" href="dashboard.html" aria-label="Company Name dashboard home">
+            <span class="company-mark" aria-hidden="true">C</span>
+            <span class="company-name">Company Name</span>
+          </a>
+          <button class="sidebar-toggle desktop-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m14 7-5 5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <nav class="side-nav">
+          <a class="nav-item" href="dashboard.html">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-item" href="trips_log.html">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5h12v10h-12zM15.5 10h2.8l2.2 2.7v3.8h-5zM7.2 18.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8ZM17.2 18.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span>Trips</span>
+          </a>
+          <a class="nav-item" href="drivers.html">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 20c.5-3.4 2.6-5.3 6.5-5.3s6 1.9 6.5 5.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Drivers</span>
+          </a>
+          <a class="nav-item active" href="payroll.html" aria-current="page">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9h17M7.5 14h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Payroll</span>
+          </a>
+          <a class="nav-item" href="#reports">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 19.5V11M10 19.5V4.5M15 19.5v-7M20 19.5V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 19.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Reports</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <a class="nav-item" href="#settings">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="m19.4 15 .1.1 1.25.95-2.1 3.65-1.45-.6-.1.05-1.1.45-.2 1.55H11.6l-.2-1.55-1.1-.45-.1-.05-1.45.6-2.1-3.65 1.25-.95.1-.1-.1-1.2-.1-.1-1.25-.95 2.1-3.65 1.45.6.1-.05 1.1-.45.2-1.55h4.2l.2 1.55 1.1.45.1.05 1.45-.6 2.1 3.65-1.25.95-.1.1.1 1.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            <span>Settings</span>
+          </a>
+          <button class="logout-button" type="button" title="Log out">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M10.5 5H6.75A1.75 1.75 0 0 0 5 6.75v10.5A1.75 1.75 0 0 0 6.75 19h3.75M14 8l4 4-4 4M18 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Log out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="mobile-scrim" id="mobile-scrim" aria-hidden="true"></div>
+      <main class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="page-location"><span>Home</span><span>/</span><strong>Payroll</strong></div>
+          <div class="topbar-actions">
+            <div class="philippine-clock" aria-label="Current Philippine time">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5.3l3.5 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div><span id="ph-time">--:-- --</span><small>Philippine time</small></div>
+            </div>
+            <button class="round-button" type="button" aria-label="Notifications">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M18 10a6 6 0 1 0-12 0c0 7-3 7-3 8.5h18C21 17 18 17 18 10ZM9.5 21h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <i></i>
+            </button>
+            <button class="user-button" type="button" aria-label="Open account menu">
+              <span class="user-avatar">P</span><span class="user-name">Ping</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m8 10 4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="workspace" aria-labelledby="page-title">
+          <a href="dashboard.html" class="back-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Back to Dashboard
+          </a>
+
+          <div class="page-header">
+            <div class="page-header-text">
+              <p class="workspace-label">Payroll &amp; Logistics</p>
+              <h1 id="page-title">Driver Payroll</h1>
+              <p class="page-subtitle">Pay period: July 21 &ndash; 31, 2025</p>
+            </div>
+            <div class="page-header-actions">
+              <label class="pay-period-control">
+                <span>Pay period</span>
+                <select class="filter-select" id="pay-period" aria-label="Select pay period">
+                  <option value="jul-2025">Jul 21 &ndash; 31, 2025</option>
+                  <option value="jul-1-2025">Jul 1 &ndash; 20, 2025</option>
+                  <option value="jun-2025">Jun 21 &ndash; 30, 2025</option>
+                </select>
+              </label>
+              <button class="btn-primary" id="export-payroll" type="button">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid payroll-stats">
+            <div class="stat-card">
+              <span class="detail-label">Total Payroll</span>
+              <span class="stat-card-value" id="stat-total">&#8369;70,800</span>
+              <span class="stat-note" id="stat-total-note">8 drivers &middot; Jul 21&ndash;31</span>
+            </div>
+            <div class="stat-card">
+              <span class="detail-label">Paid Out</span>
+              <span class="stat-card-value" id="stat-paid">&#8369;44,625</span>
+              <span class="stat-note" id="stat-paid-note">4 drivers settled</span>
+            </div>
+            <div class="stat-card">
+              <span class="detail-label">Pending Payouts</span>
+              <span class="stat-card-value" id="stat-pending">&#8369;26,175</span>
+              <span class="stat-note" id="stat-pending-note">4 drivers awaiting payout</span>
+            </div>
+            <div class="stat-card">
+              <span class="detail-label">Average Net Pay</span>
+              <span class="stat-card-value" id="stat-average">&#8369;8,850</span>
+              <span class="stat-note">Per driver this period</span>
+            </div>
+          </div>
+
+          <div class="data-card">
+            <div class="table-toolbar toolbar-split">
+              <input class="search-input" id="payroll-search" type="search" placeholder="Search by driver, employee ID, or status..." aria-label="Search payroll" />
+              <select class="filter-select" id="payroll-status-filter" aria-label="Filter by payout status">
+                <option value="all">All statuses</option>
+                <option value="paid">Paid</option>
+                <option value="pending">Pending</option>
+              </select>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table payroll-table" id="payroll-table">
+                <thead>
+                  <tr>
+                    <th>Driver</th>
+                    <th>Employee ID</th>
+                    <th>Trip Output</th>
+                    <th>Base Pay</th>
+                    <th>Allowance</th>
+                    <th>Deductions</th>
+                    <th>Net Pay</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-status="pending" data-trips="4" data-distance="362" data-hours="10.5" data-base="9050" data-allowance="1200" data-deduction="1050" data-net="9200">
+                    <td>Cardo Dalisay</td>
+                    <td>EMP-4933</td>
+                    <td>4 trips &middot; 362 km<br />10.5 h</td>
+                    <td>&#8369;9,050</td>
+                    <td>&#8369;1,200</td>
+                    <td>&#8369;1,050</td>
+                    <td class="money-text">&#8369;9,200</td>
+                    <td><span class="badge warning status-badge">Pending</span></td>
+                    <td><button class="btn-small" type="button" data-pay>Mark Paid</button></td>
+                  </tr>
+                  <tr data-status="paid" data-trips="6" data-distance="480" data-hours="14" data-base="12000" data-allowance="1500" data-deduction="1350" data-net="12150">
+                    <td>Maricel Santos</td>
+                    <td>EMP-5121</td>
+                    <td>6 trips &middot; 480 km<br />14 h</td>
+                    <td>&#8369;12,000</td>
+                    <td>&#8369;1,500</td>
+                    <td>&#8369;1,350</td>
+                    <td class="money-text">&#8369;12,150</td>
+                    <td><span class="badge success status-badge">Paid</span></td>
+                    <td><span class="muted-action">Settled</span></td>
+                  </tr>
+                  <tr data-status="paid" data-trips="5" data-distance="415" data-hours="12" data-base="10375" data-allowance="1200" data-deduction="1150" data-net="10425">
+                    <td>Ramon Bautista</td>
+                    <td>EMP-5088</td>
+                    <td>5 trips &middot; 415 km<br />12 h</td>
+                    <td>&#8369;10,375</td>
+                    <td>&#8369;1,200</td>
+                    <td>&#8369;1,150</td>
+                    <td class="money-text">&#8369;10,425</td>
+                    <td><span class="badge success status-badge">Paid</span></td>
+                    <td><span class="muted-action">Settled</span></td>
+                  </tr>
+                  <tr data-status="pending" data-trips="3" data-distance="240" data-hours="8" data-base="6000" data-allowance="900" data-deduction="750" data-net="6150">
+                    <td>Liza Mercado</td>
+                    <td>EMP-5240</td>
+                    <td>3 trips &middot; 240 km<br />8 h</td>
+                    <td>&#8369;6,000</td>
+                    <td>&#8369;900</td>
+                    <td>&#8369;750</td>
+                    <td class="money-text">&#8369;6,150</td>
+                    <td><span class="badge warning status-badge">Pending</span></td>
+                    <td><button class="btn-small" type="button" data-pay>Mark Paid</button></td>
+                  </tr>
+                  <tr data-status="paid" data-trips="7" data-distance="560" data-hours="16" data-base="14000" data-allowance="1800" data-deduction="1600" data-net="14200">
+                    <td>Paolo Reyes</td>
+                    <td>EMP-5302</td>
+                    <td>7 trips &middot; 560 km<br />16 h</td>
+                    <td>&#8369;14,000</td>
+                    <td>&#8369;1,800</td>
+                    <td>&#8369;1,600</td>
+                    <td class="money-text">&#8369;14,200</td>
+                    <td><span class="badge success status-badge">Paid</span></td>
+                    <td><span class="muted-action">Settled</span></td>
+                  </tr>
+                  <tr data-status="pending" data-trips="2" data-distance="150" data-hours="5" data-base="3750" data-allowance="600" data-deduction="500" data-net="3850">
+                    <td>Ana Villanueva</td>
+                    <td>EMP-5367</td>
+                    <td>2 trips &middot; 150 km<br />5 h</td>
+                    <td>&#8369;3,750</td>
+                    <td>&#8369;600</td>
+                    <td>&#8369;500</td>
+                    <td class="money-text">&#8369;3,850</td>
+                    <td><span class="badge warning status-badge">Pending</span></td>
+                    <td><button class="btn-small" type="button" data-pay>Mark Paid</button></td>
+                  </tr>
+                  <tr data-status="paid" data-trips="4" data-distance="310" data-hours="9.5" data-base="7750" data-allowance="1000" data-deduction="900" data-net="7850">
+                    <td>Mark Lim</td>
+                    <td>EMP-5419</td>
+                    <td>4 trips &middot; 310 km<br />9.5 h</td>
+                    <td>&#8369;7,750</td>
+                    <td>&#8369;1,000</td>
+                    <td>&#8369;900</td>
+                    <td class="money-text">&#8369;7,850</td>
+                    <td><span class="badge success status-badge">Paid</span></td>
+                    <td><span class="muted-action">Settled</span></td>
+                  </tr>
+                  <tr data-status="pending" data-trips="3" data-distance="275" data-hours="8.5" data-base="6875" data-allowance="900" data-deduction="800" data-net="6975">
+                    <td>Jose Garcia</td>
+                    <td>EMP-5475</td>
+                    <td>3 trips &middot; 275 km<br />8.5 h</td>
+                    <td>&#8369;6,875</td>
+                    <td>&#8369;900</td>
+                    <td>&#8369;800</td>
+                    <td class="money-text">&#8369;6,975</td>
+                    <td><span class="badge warning status-badge">Pending</span></td>
+                    <td><button class="btn-small" type="button" data-pay>Mark Paid</button></td>
+                  </tr>
+                  <tr class="empty-row" id="payroll-empty" hidden>
+                    <td colspan="9">No drivers match your search or filters.</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3">Period Totals</td>
+                    <td id="total-base">&#8369;69,800</td>
+                    <td id="total-allowance">&#8369;9,100</td>
+                    <td id="total-deduction">&#8369;8,100</td>
+                    <td id="total-net">&#8369;70,800</td>
+                    <td colspan="2"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="dashboard.js"></script>
+    <script src="payroll.js"></script>
+  </body>
+</html>
