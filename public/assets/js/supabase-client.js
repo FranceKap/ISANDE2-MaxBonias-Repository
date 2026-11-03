@@ -1,5 +1,8 @@
 /* global supabase */
 
+const isProtectedPage = window.location.pathname.includes("/pages/");
+const loginPath = isProtectedPage ? "../Login.html" : "Login.html";
+
 async function initialiseSupabase() {
   if (!window.supabase?.createClient) {
     throw new Error("The Supabase browser library could not be loaded.");
@@ -10,9 +13,9 @@ async function initialiseSupabase() {
     throw new Error("The Supabase configuration is unavailable. Run the project with npm run dev.");
   }
 
-  const { url, key } = await response.json();
-  if (!url || !key) {
-    throw new Error("Supabase URL or browser key is missing from .env.");
+  const { url, key, allowedAdminEmail } = await response.json();
+  if (!url || !key || !allowedAdminEmail) {
+    throw new Error("Supabase URL, browser key, or allowed admin email is missing from .env.");
   }
 
   const client = window.supabase.createClient(url, key, {
@@ -24,6 +27,27 @@ async function initialiseSupabase() {
   });
 
   window.supabaseClient = client;
+  window.supabaseAuth = {
+    allowedAdminEmail,
+    isAllowedUser(user) {
+      return user?.email?.trim().toLowerCase() === allowedAdminEmail;
+    },
+    async signOut() {
+      const { error } = await client.auth.signOut({ scope: "local" });
+      if (error) throw error;
+    },
+  };
+
+  const { data: { session } } = await client.auth.getSession();
+  const hasAllowedSession = Boolean(session && window.supabaseAuth.isAllowedUser(session.user));
+
+  if (isProtectedPage && !hasAllowedSession) {
+    if (session) await client.auth.signOut({ scope: "local" });
+    window.location.replace(session ? `${loginPath}?auth=unauthorized` : loginPath);
+  } else if (!isProtectedPage && hasAllowedSession) {
+    window.location.replace("pages/dashboard.html");
+  }
+
   window.dispatchEvent(new CustomEvent("supabase:ready", { detail: { client } }));
   return client;
 }

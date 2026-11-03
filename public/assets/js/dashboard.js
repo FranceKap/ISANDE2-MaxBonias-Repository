@@ -7,6 +7,9 @@ const mobileMenu = document.querySelector("#mobile-menu");
 const timeDisplay = document.querySelector("#ph-time");
 const greeting = document.querySelector("#greeting");
 const trackerUpdated = document.querySelector("#tracker-updated");
+const logoutButton = document.querySelector(".logout-button");
+const userName = document.querySelector(".user-name");
+const userAvatar = document.querySelector(".user-avatar");
 
 function getManilaHour() {
   const hour = new Intl.DateTimeFormat("en-US", {
@@ -67,3 +70,24 @@ try {
 desktopToggle?.addEventListener("click", () => setDesktopSidebar(!layout.classList.contains("sidebar-collapsed")));
 mobileMenu?.addEventListener("click", () => setMobileSidebar(!sidebar.classList.contains("mobile-open")));
 scrim?.addEventListener("click", () => setMobileSidebar(false));
+
+window.supabaseReady?.then(async (supabaseClient) => {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session || !window.supabaseAuth.isAllowedUser(session.user)) return;
+
+  const displayName = session.user.user_metadata?.full_name || session.user.email.split("@")[0];
+  if (userName) userName.textContent = displayName;
+  if (userAvatar) userAvatar.textContent = displayName.charAt(0).toUpperCase();
+});
+
+logoutButton?.addEventListener("click", async () => {
+  logoutButton.disabled = true;
+  try {
+    await window.supabaseReady;
+    await window.supabaseAuth.signOut();
+    window.location.replace("../Login.html");
+  } catch (error) {
+    logoutButton.disabled = false;
+    console.error("Could not sign out:", error);
+  }
+});

@@ -71,12 +71,16 @@ form.addEventListener("submit", (event) => {
         throw new Error("Unable to connect to the secure sign-in service.");
       }
 
-      const { error } = await supabaseClient.auth.signInWithPassword({
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
         email: email.value.trim(),
         password: password.value,
       });
 
       if (error) throw error;
+      if (!window.supabaseAuth.isAllowedUser(data.user)) {
+        await window.supabaseAuth.signOut();
+        throw new Error("This account is not authorized to access the dashboard.");
+      }
 
       status.textContent = "Signed in. Opening your dashboard...";
       window.setTimeout(() => { window.location.href = "pages/dashboard.html"; }, 300);
@@ -88,3 +92,9 @@ form.addEventListener("submit", (event) => {
       button.querySelector("span").textContent = "Sign in";
     });
 });
+
+const authError = new URLSearchParams(window.location.search).get("auth");
+if (authError === "unauthorized") {
+  status.classList.add("error");
+  status.textContent = "This account is not authorized to access the dashboard.";
+}
