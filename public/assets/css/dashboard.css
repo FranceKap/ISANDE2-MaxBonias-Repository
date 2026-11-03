@@ -1245,3 +1245,33 @@ button {
         min-height: 280px;
     }
 }
+
+/* --- Inline Editing Styles --- */
+.editing td:not(:last-child) {
+    background-color: var(--white);
+    border: 1px dashed var(--blue-600);
+    outline: none;
+    cursor: text;
+}
+
+.edit-btn {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--white);
+    color: var(--blue-700);
+    font-size: 0.75rem;
+    font-weight: 700;
+    transition: all 150ms ease;
+}
+
+.edit-btn:hover {
+    background: var(--blue-50);
+    border-color: var(--blue-600);
+}
+
+.edit-btn.save-mode {
+    background: #138048;
+    color: var(--white);
+    border-color: #138048;
+}

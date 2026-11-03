@@ -37,7 +37,7 @@
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9h17M7.5 14h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                     <span>Payroll</span>
                 </a>
-                <a class="nav-item" href="#reports">
+                <a class="nav-item" href="#reports.html">
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 19.5V11M10 19.5V4.5M15 19.5v-7M20 19.5V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 19.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                     <span>Reports</span>
                 </a>
@@ -71,7 +71,7 @@
                       <p class="workspace-label">Payroll & Logistics</p>
                       <h1 id="page-title">Detailed Trip Logs</h1>
                   </div>
-                  <button class="btn-primary" type="button">
+                  <button class="btn-primary" id="export-trips-btn" type="button">
                       <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                       Export to Excel
                   </button>
@@ -110,7 +110,52 @@
           </section>
       </main>
     </div>
+    <script>
+        // 1. Search Filter Functionality
+        document.getElementById('trip-search').addEventListener('keyup', function() {
+          let filter = this.value.toLowerCase();
+          let rows = document.querySelectorAll('#trip-table tbody tr');
 
+          rows.forEach(row => {
+            let text = row.textContent.toLowerCase();
+            row.style.display = text.includes(filter) ? '' : 'none';
+          });
+        });
+
+        // 2. Export to Excel (CSV) Functionality
+        document.getElementById('export-trips-btn').addEventListener('click', function() {
+          const table = document.getElementById('trip-table');
+          let csv = [];
+
+          // Extract Table Headers
+          let headers = [];
+          table.querySelectorAll('thead th').forEach(th => headers.push(`"${th.innerText.trim()}"`));
+          csv.push(headers.join(','));
+
+          // Extract Table Rows (Only visible ones, respecting the search filter)
+          table.querySelectorAll('tbody tr').forEach(tr => {
+            if (tr.style.display !== 'none') {
+              let row = [];
+              tr.querySelectorAll('td').forEach(td => {
+                // Replace the visual right arrow with a hyphen for clean Excel formatting
+                let text = td.innerText.trim().replace(/→/g, '-');
+                row.push(`"${text}"`);
+              });
+              csv.push(row.join(','));
+            }
+          });
+
+          // Create and trigger the download
+          const blob = new Blob(['\uFEFF' + csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'Detailed-Trip-Logs.csv';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        });
+    </script>
     <script>
       document.getElementById('trip-search').addEventListener('keyup', function() {
         let filter = this.value.toLowerCase();
