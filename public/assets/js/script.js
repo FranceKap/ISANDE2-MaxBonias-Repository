@@ -4,7 +4,7 @@ const password = document.querySelector("#password");
 const remember = document.querySelector("#remember");
 const passwordToggle = document.querySelector(".password-toggle");
 const status = document.querySelector("#form-status");
-const rememberStorageKey = "fleetflow-remember-until";
+const loginRememberStorageKey = "fleetflow-remember-until";
 
 passwordToggle.addEventListener("click", () => {
   const showPassword = password.type === "password";
@@ -85,9 +85,9 @@ form.addEventListener("submit", (event) => {
       }
 
       if (remember.checked) {
-        localStorage.setItem(rememberStorageKey, String(Date.now() + 30 * 24 * 60 * 60 * 1000));
+        localStorage.setItem(loginRememberStorageKey, String(Date.now() + 30 * 24 * 60 * 60 * 1000));
       } else {
-        localStorage.removeItem(rememberStorageKey);
+        localStorage.removeItem(loginRememberStorageKey);
       }
 
       status.textContent = "Signed in. Opening your dashboard...";
