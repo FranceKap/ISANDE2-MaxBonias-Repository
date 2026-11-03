@@ -1,8 +1,10 @@
 const form = document.querySelector("#sign-in-form");
 const email = document.querySelector("#email");
 const password = document.querySelector("#password");
+const remember = document.querySelector("#remember");
 const passwordToggle = document.querySelector(".password-toggle");
 const status = document.querySelector("#form-status");
+const rememberStorageKey = "fleetflow-remember-until";
 
 passwordToggle.addEventListener("click", () => {
   const showPassword = password.type === "password";
@@ -80,6 +82,12 @@ form.addEventListener("submit", (event) => {
       if (!window.supabaseAuth.isAllowedUser(data.user)) {
         await window.supabaseAuth.signOut();
         throw new Error("This account is not authorized to access the dashboard.");
+      }
+
+      if (remember.checked) {
+        localStorage.setItem(rememberStorageKey, String(Date.now() + 30 * 24 * 60 * 60 * 1000));
+      } else {
+        localStorage.removeItem(rememberStorageKey);
       }
 
       status.textContent = "Signed in. Opening your dashboard...";
