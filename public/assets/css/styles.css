@@ -213,8 +213,15 @@ input::placeholder {
 .field-error {
   min-height: 17px;
   margin: 4px 0 -1px;
-  color: var(--danger);
+  color: var(--white);
   font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.field-error:not(:empty) {
+  color: #ff9eaa;
+  font-weight: 600;
+  text-shadow: none;
 }
 
 .has-error .input-wrap {
