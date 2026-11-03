@@ -44,8 +44,8 @@ async function initialiseSupabase() {
   if (isProtectedPage && !hasAllowedSession) {
     if (session) await client.auth.signOut({ scope: "local" });
     window.location.replace(session ? `${loginPath}?auth=unauthorized` : loginPath);
-  } else if (!isProtectedPage && hasAllowedSession) {
-    window.location.replace("pages/dashboard.html");
+  } else if (!isProtectedPage && session) {
+    await client.auth.signOut({ scope: "local" });
   }
 
   window.dispatchEvent(new CustomEvent("supabase:ready", { detail: { client } }));
