@@ -2,6 +2,16 @@
 
 const isProtectedPage = window.location.pathname.includes("/pages/");
 const loginPath = isProtectedPage ? "../Login.html" : "Login.html";
+const rememberStorageKey = "fleetflow-remember-until";
+
+function hasRememberedLogin() {
+  const rememberedUntil = Number(localStorage.getItem(rememberStorageKey));
+  if (!rememberedUntil || rememberedUntil <= Date.now()) {
+    localStorage.removeItem(rememberStorageKey);
+    return false;
+  }
+  return true;
+}
 
 async function initialiseSupabase() {
   if (!window.supabase?.createClient) {
@@ -44,6 +54,8 @@ async function initialiseSupabase() {
   if (isProtectedPage && !hasAllowedSession) {
     if (session) await client.auth.signOut({ scope: "local" });
     window.location.replace(session ? `${loginPath}?auth=unauthorized` : loginPath);
+  } else if (!isProtectedPage && session && hasRememberedLogin()) {
+    window.location.replace("pages/dashboard.html");
   } else if (!isProtectedPage && session) {
     await client.auth.signOut({ scope: "local" });
   }
