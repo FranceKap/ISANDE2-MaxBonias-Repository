@@ -37,7 +37,7 @@
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9h17M7.5 14h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                     <span>Payroll</span>
                 </a>
-                <a class="nav-item" href="#reports.html">
+                <a class="nav-item" href="reports.html">
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 19.5V11M10 19.5V4.5M15 19.5v-7M20 19.5V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 19.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                     <span>Reports</span>
                 </a>
@@ -92,17 +92,82 @@
                               <th>Hours</th>
                               <th>Pay Basis</th>
                               <th>Total</th>
+                              <th>Action</th> <!-- Added Action Column -->
                           </tr>
                           </thead>
                           <tbody>
-                          <tr><td>2025-07-21</td><td>Manila &rarr; Pampanga</td><td>85</td><td>2.5</td><td><span class="badge info">Distance</span></td><td class="money-text">₱2,125</td></tr>
-                          <tr><td>2025-07-21</td><td>Pampanga &rarr; Tarlac</td><td>66</td><td>2</td><td><span class="badge info">Distance</span></td><td class="money-text">₱1,650</td></tr>
-                          <tr><td>2025-07-22</td><td>Tarlac &rarr; Baguio</td><td>122</td><td>4</td><td><span class="badge info">Distance</span></td><td class="money-text">₱3,050</td></tr>
-                          <tr><td>2025-07-21</td><td>Baguio &rarr; La Union</td><td>69</td><td>2</td><td><span class="badge neutral">Hours</span></td><td class="money-text">₱1,400</td></tr>
-                          <tr><td>2025-07-22</td><td>La Union &rarr; Pangasinan</td><td>50</td><td>1.5</td><td><span class="badge info">Distance</span></td><td class="money-text">₱1,250</td></tr>
-                          <tr><td>2025-07-23</td><td>Pangasinan &rarr; Manila</td><td>180</td><td>6</td><td><span class="badge neutral">Hours</span></td><td class="money-text">₱4,200</td></tr>
-                          <tr><td>2025-07-24</td><td>Manila &rarr; Batangas</td><td>105</td><td>3</td><td><span class="badge info">Distance</span></td><td class="money-text">₱2,625</td></tr>
-                          <tr><td>2025-07-25</td><td>Batangas &rarr; Cavite</td><td>73</td><td>2</td><td><span class="badge info">Distance</span></td><td class="money-text">₱1,825</td></tr>
+                          <tr>
+                              <td>2025-07-21</td>
+                              <td>Manila &rarr; Pampanga</td>
+                              <td>85</td>
+                              <td>2.5</td>
+                              <td>Distance</td>
+                              <td class="money-text">₱2,125</td>
+                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
+                          </tr>
+                          <tr>
+                              <td>2025-07-21</td>
+                              <td>Pampanga &rarr; Tarlac</td>
+                              <td>66</td>
+                              <td>2</td>
+                              <td>Distance</td>
+                              <td class="money-text">₱1,650</td>
+                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
+                          </tr>
+                          <tr>
+                              <td>2025-07-22</td>
+                              <td>Tarlac &rarr; Baguio</td>
+                              <td>122</td>
+                              <td>4</td>
+                              <td>Distance</td>
+                              <td class="money-text">₱3,050</td>
+                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
+                          </tr>
+                          <tr>
+                              <td>2025-07-21</td>
+                              <td>Baguio &rarr; La Union</td>
+                              <td>69</td>
+                              <td>2</td>
+                              <td>Hours</td>
+                              <td class="money-text">₱1,400</td>
+                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
+                          </tr>
+                          <tr>
+                              <td>2025-07-22</td>
+                              <td>La Union &rarr; Pangasinan</td>
+                              <td>50</td>
+                              <td>1.5</td>
+                              <td>Distance</td>
+                              <td class="money-text">₱1,250</td>
+                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
+                          </tr>
+                          <tr>
+                              <td>2025-07-23</td>
+                              <td>Pangasinan &rarr; Manila</td>
+                              <td>180</td>
+                              <td>6</td>
+                              <td>Hours</td>
+                              <td class="money-text">₱4,200</td>
+                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
+                          </tr>
+                          <tr>
+                              <td>2025-07-24</td>
+                              <td>Manila &rarr; Batangas</td>
+                              <td>105</td>
+                              <td>3</td>
+                              <td>Distance</td>
+                              <td class="money-text">₱2,625</td>
+                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
+                          </tr>
+                          <tr>
+                              <td>2025-07-25</td>
+                              <td>Batangas &rarr; Cavite</td>
+                              <td>73</td>
+                              <td>2</td>
+                              <td>Distance</td>
+                              <td class="money-text">₱1,825</td>
+                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
+                          </tr>
                           </tbody>
                       </table>
                   </div>
@@ -156,6 +221,40 @@
           document.body.removeChild(link);
         });
     </script>
+    <script>
+        // 3. Inline Table Editing Logic
+        document.addEventListener('click', function(e) {
+          // Check if the clicked element is an edit button
+          if (e.target.classList.contains('edit-btn')) {
+            const btn = e.target;
+            const row = btn.closest('tr');
+            // Select all cells in the row EXCEPT the last one (the action button column)
+            const cells = row.querySelectorAll('td:not(:last-child)');
+            const isEditing = row.classList.contains('editing');
+
+            if (isEditing) {
+              // SAVE MODE: Turn off editing
+              cells.forEach(cell => {
+                cell.contentEditable = "false";
+              });
+              row.classList.remove('editing');
+              btn.classList.remove('save-mode');
+              btn.textContent = "Edit";
+            } else {
+              // EDIT MODE: Turn on editing
+              cells.forEach(cell => {
+                cell.contentEditable = "true";
+              });
+              row.classList.add('editing');
+              btn.classList.add('save-mode');
+              btn.textContent = "Save";
+
+              // Automatically focus your cursor on the first cell (Date)
+              cells[0].focus();
+            }
+          }
+        });
+    </script> 
     <script>
       document.getElementById('trip-search').addEventListener('keyup', function() {
         let filter = this.value.toLowerCase();
