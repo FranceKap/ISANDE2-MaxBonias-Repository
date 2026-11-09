@@ -35,7 +35,7 @@ function updatePhilippineTime() {
   if (!greeting) return;
   const hour = getManilaHour();
   const partOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-  document.querySelector("#greeting").textContent = `Good ${partOfDay}, Ping!`;
+  document.querySelector("#greeting").textContent = `Good ${partOfDay}, Admin!`;
 }
 
 function setDesktopSidebar(collapsed) {
@@ -76,9 +76,8 @@ window.supabaseReady?.then(async (supabaseClient) => {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (!session || !window.supabaseAuth.isAllowedUser(session.user)) return;
 
-  const displayName = session.user.user_metadata?.full_name || session.user.email.split("@")[0];
-  if (userName) userName.textContent = displayName;
-  if (userAvatar) userAvatar.textContent = displayName.charAt(0).toUpperCase();
+  if (userName) userName.textContent = "Admin";
+  if (userAvatar) userAvatar.textContent = "A";
 });
 
 logoutButton?.addEventListener("click", async () => {
