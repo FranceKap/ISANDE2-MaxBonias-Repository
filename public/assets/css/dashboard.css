@@ -293,10 +293,7 @@ button {
     background: transparent;
     font-size: .8rem;
     font-weight: 700;
-}
-
-.user-button:hover {
-    background: var(--blue-50);
+    cursor: default;
 }
 
 .user-avatar {
