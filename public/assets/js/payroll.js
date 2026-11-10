@@ -1,143 +1,189 @@
 (() => {
-  const table = document.querySelector("#payroll-table");
-  const tbody = table?.querySelector("tbody");
-  if (!table || !tbody) return;
+  const ui = window.FleetDataUI;
+  const tbody = document.querySelector('#payroll-table tbody');
+  const status = document.querySelector('#payroll-message');
+  const periodSelect = document.querySelector('#pay-period');
+  const form = document.querySelector('#payroll-period-form');
+  const startInput = document.querySelector('#period-start');
+  const endInput = document.querySelector('#period-end');
+  const generateButton = document.querySelector('#generate-payroll');
+  const exportButton = document.querySelector('#export-payroll');
+  const search = document.querySelector('#payroll-search');
+  const statusFilter = document.querySelector('#payroll-status-filter');
+  let client, periods = [], records = [], drivers = [], busy = true, needsReload = false;
 
-  const searchInput = document.querySelector("#payroll-search");
-  const statusFilter = document.querySelector("#payroll-status-filter");
-  const emptyRow = document.querySelector("#payroll-empty");
+  const selectedPeriod = () => periods.find(item => String(item.id) === periodSelect.value);
+  const driver = id => drivers.find(item => String(item.id) === String(id));
+  const name = id => { const d = driver(id); return d ? d.first_name + ' ' + d.last_name : 'Driver ' + id; };
+  const visibleRecords = () => records.filter(record =>
+    [name(record.driver_id), driver(record.driver_id)?.employee_id, record.status].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())
+    && (statusFilter.value === 'all' || record.status === statusFilter.value));
 
-  const peso = (value) => `₱${Number(value).toLocaleString("en-PH")}`;
-  const dataRows = () => Array.from(tbody.querySelectorAll("tr[data-status]"));
+  function setBusy(value) {
+    value = value || needsReload;
+    busy = value;
+    periodSelect.disabled = value;
+    startInput.disabled = value; endInput.disabled = value;
+    const period = selectedPeriod();
+    generateButton.disabled = value || !client || Boolean(period && (period.status !== 'open'
+      || period.calculation_mode === 'legacy' || period.start_date < '2026-11-10'));
+    exportButton.disabled = value || !records.length;
+    tbody.querySelectorAll('[data-pay]').forEach(button => { button.disabled = value; });
+  }
 
-  function updateSummary() {
-    let paidTotal = 0;
-    let pendingTotal = 0;
-    let paidCount = 0;
-    let pendingCount = 0;
-    const totals = { base: 0, allowance: 0, deduction: 0, net: 0 };
-
-    dataRows().forEach((row) => {
-      const net = Number(row.dataset.net) || 0;
-      totals.base += Number(row.dataset.base) || 0;
-      totals.allowance += Number(row.dataset.allowance) || 0;
-      totals.deduction += Number(row.dataset.deduction) || 0;
-      totals.net += net;
-
-      if (row.dataset.status === "paid") {
-        paidTotal += net;
-        paidCount += 1;
-      } else {
-        pendingTotal += net;
-        pendingCount += 1;
+  function render() {
+    tbody.replaceChildren();
+    if (needsReload) {
+      ui.empty(tbody, 9, 'Reload this page to retrieve the saved payroll state.');
+      for (const id of ['stat-total', 'stat-paid', 'stat-pending', 'stat-average', 'total-base', 'total-allowance', 'total-deduction', 'total-net']) {
+        document.getElementById(id).textContent = '—';
       }
-    });
-
-    const count = dataRows().length;
-    document.querySelector("#stat-total").textContent = peso(totals.net);
-    document.querySelector("#stat-paid").textContent = peso(paidTotal);
-    document.querySelector("#stat-pending").textContent = peso(pendingTotal);
-    document.querySelector("#stat-average").textContent = peso(count ? Math.round(totals.net / count) : 0);
-    document.querySelector("#stat-total-note").textContent = `${count} drivers · Jul 21–31`;
-    document.querySelector("#stat-paid-note").textContent = `${paidCount} drivers settled`;
-    document.querySelector("#stat-pending-note").textContent = `${pendingCount} drivers awaiting payout`;
-    document.querySelector("#total-base").textContent = peso(totals.base);
-    document.querySelector("#total-allowance").textContent = peso(totals.allowance);
-    document.querySelector("#total-deduction").textContent = peso(totals.deduction);
-    document.querySelector("#total-net").textContent = peso(totals.net);
-  }
-
-  function applyFilters() {
-    const term = (searchInput?.value || "").trim().toLowerCase();
-    const status = statusFilter?.value || "all";
-    let visible = 0;
-
-    dataRows().forEach((row) => {
-      const matchesTerm = row.textContent.toLowerCase().includes(term);
-      const matchesStatus = status === "all" || row.dataset.status === status;
-      const show = matchesTerm && matchesStatus;
-      row.style.display = show ? "" : "none";
-      if (show) visible += 1;
-    });
-
-    if (emptyRow) emptyRow.hidden = visible > 0;
-  }
-
-  function markPaid(row) {
-    row.dataset.status = "paid";
-
-    const badge = row.querySelector(".status-badge");
-    if (badge) {
-      badge.textContent = "Paid";
-      badge.className = "badge success status-badge";
+      for (const id of ['stat-total-note', 'stat-paid-note', 'stat-pending-note']) document.getElementById(id).textContent = 'Reload required';
+      return;
     }
-
-    const button = row.querySelector("[data-pay]");
-    if (button) {
-      const settled = document.createElement("span");
-      settled.className = "muted-action";
-      settled.textContent = "Settled";
-      button.replaceWith(settled);
+    for (const record of visibleRecords()) {
+      const row = document.createElement('tr'); row.dataset.status = record.status;
+      ui.cell(row, name(record.driver_id)); ui.cell(row, driver(record.driver_id)?.employee_id);
+      ui.cell(row, record.total_trips + ' trips · ' + Number(record.total_distance_km) + ' km · ' + Number(record.total_hours) + ' h');
+      for (const field of ['base_pay', 'allowance', 'deductions', 'net_pay']) ui.cell(row, ui.currency(record[field]), 'money-text');
+      const badge = document.createElement('span'); badge.className = 'badge status-badge ' + (record.status === 'paid' ? 'success' : 'warning');
+      badge.textContent = record.status === 'paid' ? 'Paid' : 'Pending'; ui.cell(row, '').append(badge);
+      const action = ui.cell(row, '');
+      if (record.status === 'paid') action.textContent = 'Settled';
+      else {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'btn-small';
+        button.dataset.pay = record.id; button.textContent = 'Mark Paid'; button.disabled = busy; action.append(button);
+      }
+      tbody.append(row);
     }
-
-    updateSummary();
-    applyFilters();
+    if (!tbody.children.length) ui.empty(tbody, 9, records.length ? 'No payroll matches your filters.' : 'No saved payroll for this period. Generate payroll from completed trips.');
+    const sum = (field, list = records) => list.reduce((total, record) => total + Math.round(Number(record[field]) * 100), 0) / 100;
+    const paid = records.filter(record => record.status === 'paid');
+    const pending = records.filter(record => record.status === 'pending');
+    document.querySelector('#stat-total').textContent = ui.currency(sum('net_pay'));
+    document.querySelector('#stat-paid').textContent = ui.currency(sum('net_pay', paid));
+    document.querySelector('#stat-pending').textContent = ui.currency(sum('net_pay', pending));
+    document.querySelector('#stat-average').textContent = ui.currency(records.length ? sum('net_pay') / records.length : 0);
+    const period = selectedPeriod();
+    document.querySelector('#stat-total-note').textContent = records.length + ' drivers' + (period ? ' · ' + period.start_date + ' to ' + period.end_date : '');
+    document.querySelector('#stat-paid-note').textContent = paid.length + ' drivers settled';
+    document.querySelector('#stat-pending-note').textContent = pending.length + ' drivers awaiting payout';
+    for (const [id, field] of [['base', 'base_pay'], ['allowance', 'allowance'], ['deduction', 'deductions'], ['net', 'net_pay']]) {
+      document.querySelector('#total-' + id).textContent = ui.currency(sum(field));
+    }
   }
 
-  tbody.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-pay]");
-    if (!button) return;
-    const row = button.closest("tr");
-    if (row) markPaid(row);
+  async function loadPeriods(preferredId) {
+    periods = await ui.allRows(() => client.from('payroll_periods').select('*').order('start_date', { ascending: false }).order('id', { ascending: false }));
+    periodSelect.replaceChildren();
+    const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.textContent = 'Choose a saved period'; periodSelect.append(placeholder);
+    for (const period of periods) {
+      const option = document.createElement('option'); option.value = period.id;
+      option.textContent = period.start_date + ' to ' + period.end_date + ' · ' + period.status;
+      periodSelect.append(option);
+    }
+    periodSelect.value = String(preferredId ?? periods[0]?.id ?? '');
+  }
+
+  async function loadRecords() {
+    records = []; render();
+    const period = selectedPeriod();
+    if (!period) return;
+    startInput.value = period.start_date; endInput.value = period.end_date;
+    records = await ui.allRows(() => client.from('payroll_records').select('*').eq('payroll_period_id', period.id).order('id'));
+    render();
+  }
+
+  function periodMessage() {
+    const period = selectedPeriod();
+    if (period && (period.calculation_mode === 'legacy' || period.start_date < '2026-11-10')) return 'Historical payroll is shown as saved. Pending payments can be recorded; past earnings are preserved.';
+    if (period && period.status !== 'open') return 'This period is locked. Remaining pending payments can be recorded.';
+    return 'Refresh pending payroll after trip changes. The first payment locks the period.';
+  }
+
+  periodSelect.addEventListener('change', async () => {
+    if (busy) return;
+    setBusy(true); ui.message(status, 'Loading payroll…');
+    try { await loadRecords(); ui.message(status, periodMessage()); }
+    catch (error) { records = []; render(); ui.message(status, error.message, true); }
+    finally { setBusy(false); }
+  });
+  for (const input of [startInput, endInput]) input.addEventListener('change', () => {
+    if (busy) return;
+    const period = selectedPeriod();
+    if (period && (period.start_date !== startInput.value || period.end_date !== endInput.value)) {
+      periodSelect.value = ''; records = []; render();
+    }
+    setBusy(false);
+    ui.message(status, 'Generate payroll for the entered date range, or select a saved period.');
+  });
+  search.addEventListener('input', render); statusFilter.addEventListener('change', render);
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy || generateButton.disabled || !client || !form.reportValidity()) return;
+    setBusy(true); ui.message(status, 'Generating payroll from completed workdays…');
+    let generated = false;
+    try {
+      const { data, error } = await client.rpc('generate_driver_payroll', { p_start: startInput.value, p_end: endInput.value });
+      if (error) throw new Error(error.message);
+      generated = true; await loadPeriods(data); await loadRecords();
+      ui.message(status, 'Payroll saved. ' + periodMessage());
+    } catch (error) {
+      if (generated) { needsReload = true; records = []; render(); }
+      ui.message(status, (generated ? 'Payroll saved, but reload failed. Reload this page. ' : '') + error.message, true);
+    }
+    finally { setBusy(false); }
   });
 
-  searchInput?.addEventListener("input", applyFilters);
-  statusFilter?.addEventListener("change", applyFilters);
-
-  document.querySelector("#export-payroll")?.addEventListener("click", () => {
-    const headers = [
-      "Driver",
-      "Employee ID",
-      "Trips",
-      "Distance (km)",
-      "Hours",
-      "Base Pay",
-      "Allowance",
-      "Deductions",
-      "Net Pay",
-      "Status",
-    ];
-    const escape = (value) => `"${String(value).replace(/"/g, '""')}"`;
-    const lines = [headers.map(escape).join(",")];
-
-    dataRows().forEach((row) => {
-      const cells = row.children;
-      const values = [
-        cells[0].textContent.trim(),
-        cells[1].textContent.trim(),
-        row.dataset.trips,
-        row.dataset.distance,
-        row.dataset.hours,
-        row.dataset.base,
-        row.dataset.allowance,
-        row.dataset.deduction,
-        row.dataset.net,
-        row.dataset.status === "paid" ? "Paid" : "Pending",
-      ];
-      lines.push(values.map(escape).join(","));
-    });
-
-    const blob = new Blob([`\uFEFF${lines.join("\n")}`], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "driver-payroll-jul-2025.csv";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+  tbody.addEventListener('click', async event => {
+    const button = event.target.closest('[data-pay]');
+    if (!button || busy) return;
+    const selected = periodSelect.value;
+    const reviewed = records.find(record => String(record.id) === button.dataset.pay);
+    if (!reviewed) return;
+    setBusy(true); ui.message(status, 'Recording payment…');
+    let paid = false;
+    try {
+      const { error } = await client.rpc('pay_driver_payroll', {
+        p_record_id: button.dataset.pay, p_expected_version: reviewed.payment_version, p_expected_net: reviewed.net_pay,
+      });
+      if (error) throw new Error(error.message);
+      paid = true; await loadPeriods(selected); await loadRecords();
+      ui.message(status, 'Payment recorded. ' + periodMessage());
+    } catch (error) {
+      if (paid) { needsReload = true; records = []; render(); }
+      ui.message(status, (paid ? 'Payment recorded, but reload failed. Reload this page before continuing. ' : '') + error.message, true);
+    }
+    finally { setBusy(false); }
   });
 
-  updateSummary();
-  applyFilters();
+  exportButton.addEventListener('click', () => {
+    if (busy || !selectedPeriod()) return;
+    const period = selectedPeriod();
+    ui.csv('driver-payroll-' + period.start_date + '-to-' + period.end_date + '.csv', [
+      ['Driver', 'Employee ID', 'Trips', 'Distance (km)', 'Hours', 'Base Pay', 'Allowance', 'Deductions', 'Net Pay', 'Status'],
+      ...visibleRecords().map(record => [name(record.driver_id), driver(record.driver_id)?.employee_id,
+        record.total_trips, Number(record.total_distance_km), Number(record.total_hours),
+        ...['base_pay', 'allowance', 'deductions', 'net_pay'].map(field => Number(record[field]).toFixed(2)),
+        record.status === 'paid' ? 'Paid' : 'Pending']),
+    ]);
+  });
+
+  async function start() {
+    setBusy(true); ui.message(status, 'Loading saved payroll…');
+    startInput.value = ui.today(); endInput.value = ui.today();
+    endInput.max = ui.today(); startInput.max = ui.today();
+    try {
+      client = await ui.requireClient();
+      drivers = await ui.allRows(() => client.from('drivers').select('*').order('id'));
+      await loadPeriods(); await loadRecords();
+      setBusy(false); document.body.dataset.pageReady = 'true';
+      ui.message(status, periods.length ? periodMessage() : 'No saved periods yet. Choose dates and generate payroll.');
+    } catch (error) {
+      client = null; records = []; render();
+      ui.message(status, error.message, true);
+    }
+  }
+  start();
 })();

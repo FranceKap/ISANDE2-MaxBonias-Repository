@@ -1,0 +1,45 @@
+[hidden] { display: none !important; }
+.gps-workspace { max-width: 1600px; }
+.gps-intro { color: #6c727a; line-height: 1.6; margin: 10px 0 20px; }
+.gps-panel { margin-top: 24px; padding: 24px; min-width: 0; }
+.gps-panel h2, .gps-panel h3 { margin: 0 0 10px; }
+.gps-panel h3 { font-size: 16px; }
+.gps-panel .panel-subtitle { line-height: 1.6; margin: 0 0 16px; }
+.gps-map { height: 310px; border: 1px solid #dfe6e4; border-radius: 12px; background: #edf2f0; z-index: 0; }
+.gps-note { color: #65716c; font-size: 12px; line-height: 1.7; margin: 12px 0; }
+.gps-table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid #e4ebe7; border-radius: 10px; }
+.gps-table-wrap .data-table { margin: 0; min-width: 680px; }
+.gps-table-wrap th { white-space: nowrap; }
+.gps-table-wrap td { line-height: 1.6; }
+.gps-route-table { max-height: 400px; overflow-y: auto; }
+.gps-form { display: grid; gap: 16px; align-content: start; }
+.gps-form label { display: grid; gap: 7px; color: #364a42; font-weight: 600; font-size: 13px; }
+.gps-form input:not([type="checkbox"]), .gps-form select, .gps-secret input { border: 1px solid #d6dfdb; border-radius: 8px; padding: 11px 12px; font: inherit; background: #fff; color: #263c32; min-width: 0; width: 100%; }
+.gps-form input:focus, .gps-form select:focus, .gps-secret input:focus { outline: 2px solid #178866; outline-offset: 2px; }
+.gps-form .gps-checkbox { display: flex; align-items: center; gap: 10px; line-height: 1.6; }
+.gps-form input[type="checkbox"] { width: 18px; height: 18px; accent-color: #178866; }
+.gps-panel button, .gps-actions button { border: 1px solid #ccd9d2; background: #f7faf8; color: #204735; border-radius: 8px; padding: 11px 16px; font: inherit; font-size: 13px; cursor: pointer; }
+.gps-panel button:hover:not(:disabled) { background: #eaf3ed; }
+.gps-panel button.gps-primary { background: #178866; color: #fff; border-color: #178866; }
+.gps-panel button.gps-primary:hover:not(:disabled) { background: #116e50; }
+.gps-panel button.gps-danger { color: #ab2937; border-color: #e3bdc1; background: #fffafa; }
+.gps-panel button:disabled, .gps-form :disabled { cursor: not-allowed; opacity: .55; }
+.gps-admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 18px; }
+.gps-route-controls { grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr) auto; align-items: end; margin: 20px 0; }
+.gps-status { font-weight: 700; white-space: nowrap; }
+.gps-recent { color: #087d52; }
+.gps-stale { color: #956311; }
+.gps-disabled, .gps-never_reported { color: #71737b; }
+.gps-secret { margin-top: 24px; padding: 20px; border: 1px solid #e3cf8a; border-radius: 12px; background: #fffcf0; }
+.gps-secret p, .gps-setup { font-size: 13px; line-height: 1.8; }
+.gps-secret input { display: block; margin: 10px 0 16px; font-family: monospace; }
+.gps-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.gps-setup { padding-left: 22px; color: #41564b; }
+.gps-setup li { padding: 5px 0; }
+.gps-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.tracker-card .gps-map { height: 270px; }
+.tracker-card .map-wrap { min-height: 270px; flex: none; padding: 0 20px; }
+.tracker-card .gps-table-wrap { margin: 16px 20px; }
+.tracker-card > .gps-note, .tracker-card > .data-message { margin: 12px 20px; }
+.tracker-card .tracker-footer a { color: #178866; font-weight: 600; }
+@media (max-width: 800px) { .gps-admin-grid { grid-template-columns: 1fr; } .gps-panel { padding: 18px; } .gps-route-controls { grid-template-columns: 1fr; } .gps-map { height: 260px; } }

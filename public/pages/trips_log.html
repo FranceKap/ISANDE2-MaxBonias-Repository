@@ -88,203 +88,57 @@
                       <p class="workspace-label">Payroll & Logistics</p>
                       <h1 id="page-title">Detailed Trip Logs</h1>
                   </div>
-                  <button class="btn-primary" id="export-trips-btn" type="button">
+                  <button class="btn-primary" id="export-trips-btn" type="button" disabled>
                       <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                      Export to Excel
+                      Export CSV
                   </button>
               </div>
 
-              <div class="data-card">
-                  <div class="table-toolbar">
-                      <input class="search-input" id="trip-search" type="search" placeholder="Search by destination, date, or pay basis..." />
-                  </div>
 
-                  <div class="table-responsive">
-                      <table class="data-table" id="trip-table">
-                          <thead>
-                          <tr>
-                              <th>Date</th>
-                              <th>Origin &rarr; Destination</th>
-                              <th>Distance (km)</th>
-                              <th>Hours</th>
-                              <th>Pay Basis</th>
-                              <th>Total</th>
-                              <th>Action</th> <!-- Added Action Column -->
-                          </tr>
-                          </thead>
-                          <tbody>
-                          <tr>
-                              <td>2025-07-21</td>
-                              <td>Manila &rarr; Pampanga</td>
-                              <td>85</td>
-                              <td>2.5</td>
-                              <td>Distance</td>
-                              <td class="money-text">₱2,125</td>
-                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
-                          </tr>
-                          <tr>
-                              <td>2025-07-21</td>
-                              <td>Pampanga &rarr; Tarlac</td>
-                              <td>66</td>
-                              <td>2</td>
-                              <td>Distance</td>
-                              <td class="money-text">₱1,650</td>
-                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
-                          </tr>
-                          <tr>
-                              <td>2025-07-22</td>
-                              <td>Tarlac &rarr; Baguio</td>
-                              <td>122</td>
-                              <td>4</td>
-                              <td>Distance</td>
-                              <td class="money-text">₱3,050</td>
-                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
-                          </tr>
-                          <tr>
-                              <td>2025-07-21</td>
-                              <td>Baguio &rarr; La Union</td>
-                              <td>69</td>
-                              <td>2</td>
-                              <td>Hours</td>
-                              <td class="money-text">₱1,400</td>
-                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
-                          </tr>
-                          <tr>
-                              <td>2025-07-22</td>
-                              <td>La Union &rarr; Pangasinan</td>
-                              <td>50</td>
-                              <td>1.5</td>
-                              <td>Distance</td>
-                              <td class="money-text">₱1,250</td>
-                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
-                          </tr>
-                          <tr>
-                              <td>2025-07-23</td>
-                              <td>Pangasinan &rarr; Manila</td>
-                              <td>180</td>
-                              <td>6</td>
-                              <td>Hours</td>
-                              <td class="money-text">₱4,200</td>
-                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
-                          </tr>
-                          <tr>
-                              <td>2025-07-24</td>
-                              <td>Manila &rarr; Batangas</td>
-                              <td>105</td>
-                              <td>3</td>
-                              <td>Distance</td>
-                              <td class="money-text">₱2,625</td>
-                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
-                          </tr>
-                          <tr>
-                              <td>2025-07-25</td>
-                              <td>Batangas &rarr; Cavite</td>
-                              <td>73</td>
-                              <td>2</td>
-                              <td>Distance</td>
-                              <td class="money-text">₱1,825</td>
-                              <td><button class="edit-btn" type="button">Edit</button></td> <!-- Added Button -->
-                          </tr>
-                          </tbody>
-                      </table>
-                  </div>
+              <p class="pay-policy-note">Ordinary daytime workdays: local work uses hourly pay with overtime after eight hours. Outside destinations use the entire trip distance, with a 10% premium on the time-based guarantee. Mixed days split that guarantee by hours worked.</p>
+              <p class="data-message" id="trip-message" role="status" aria-live="polite">Loading saved trips…</p>
+              <div class="data-card entry-card">
+                <h2 id="trip-form-title">Log a trip</h2>
+                <p id="trip-rate-summary" class="form-help" aria-live="polite">Loading saved rates…</p>
+                <p class="form-help" id="trip-help">Enter actual working hours. For a multi-day trip, enter a separate record for each Philippine calendar day with that day's hours and distance. Holiday, rest-day and night-work premiums require separate review.</p>
+                <form id="trip-form" aria-describedby="trip-help">
+                  <fieldset disabled class="entry-fields">
+                    <legend class="visually-hidden">Trip details</legend>
+                    <label>Driver<select id="trip-driver" required><option value="">Choose a driver</option></select></label>
+                    <label>Work date<input id="trip-date" type="date" min="2026-11-10" required /></label>
+                    <label>Origin<input id="trip-origin" maxlength="200" required /></label>
+                    <label>Destination<input id="trip-destination" maxlength="200" required /></label>
+                    <label>Destination area<select id="trip-area" required><option value="metro_manila">Within Metro Manila · hourly</option><option value="outside_metro">Outside Metro Manila · distance</option></select></label>
+                    <label>Entire trip distance (km)<input id="trip-distance" type="number" min="0" max="999999" step="0.01" required /></label>
+                    <label>Actual work hours<input id="trip-hours" type="number" min="0" max="24" step="0.01" required /></label>
+                    <label>Status<select id="trip-status" required><option value="completed">Completed</option><option value="scheduled">Scheduled</option><option value="in_progress">In progress</option><option value="cancelled">Cancelled</option></select></label>
+                  </fieldset>
+                  <div class="form-actions"><button class="btn-primary" type="submit" id="save-trip" disabled>Save trip</button><button class="edit-btn" type="button" id="cancel-trip-edit" hidden>Cancel edit</button></div>
+                </form>
+              </div>
+              <div class="data-card">
+                <div class="table-toolbar"><label for="trip-search" class="visually-hidden">Search trips</label><input class="search-input" id="trip-search" type="search" placeholder="Search driver, destination, date or pay basis…" /></div>
+                <p class="table-help">Trip earnings below exclude daily overtime and guarantee adjustments. Use the daily pay breakdown for final earnings. Historical and finalized payroll trips are read-only.</p>
+                <div class="table-responsive"><table class="data-table" id="trip-table">
+                  <thead><tr><th>Date</th><th>Driver</th><th>Origin → Destination</th><th>Distance (km)</th><th>Hours</th><th>Pay basis</th><th>Trip earnings</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody><tr><td colspan="9" class="empty-state">Loading saved trips…</td></tr></tbody>
+                </table></div>
+              </div>
+              <div class="data-card daily-pay-card">
+                <div class="table-toolbar"><h2>Daily pay breakdown</h2></div>
+                <p class="table-help">The regular and overtime columns show the time-based baseline. Final pay combines the local share with outside distance earnings or the outside guarantee, whichever is higher. Each daily total is rounded once.</p>
+                <div class="table-responsive"><table class="data-table" id="daily-pay-table">
+                  <thead><tr><th>Work date</th><th>Driver</th><th>Hours</th><th>Regular baseline</th><th>Overtime baseline</th><th>Outside distance pay</th><th>Guarantee top-up</th><th>Final daily pay</th></tr></thead>
+                  <tbody><tr><td colspan="8" class="empty-state">Loading daily pay…</td></tr></tbody>
+                </table></div>
               </div>
           </section>
       </main>
     </div>
-    <script>
-        // 1. Search Filter Functionality
-        document.getElementById('trip-search').addEventListener('keyup', function() {
-          let filter = this.value.toLowerCase();
-          let rows = document.querySelectorAll('#trip-table tbody tr');
-
-          rows.forEach(row => {
-            let text = row.textContent.toLowerCase();
-            row.style.display = text.includes(filter) ? '' : 'none';
-          });
-        });
-
-        // 2. Export to Excel (CSV) Functionality
-        document.getElementById('export-trips-btn').addEventListener('click', function() {
-          const table = document.getElementById('trip-table');
-          let csv = [];
-
-          // Extract Table Headers
-          let headers = [];
-          table.querySelectorAll('thead th').forEach(th => headers.push(`"${th.innerText.trim()}"`));
-          csv.push(headers.join(','));
-
-          // Extract Table Rows (Only visible ones, respecting the search filter)
-          table.querySelectorAll('tbody tr').forEach(tr => {
-            if (tr.style.display !== 'none') {
-              let row = [];
-              tr.querySelectorAll('td').forEach(td => {
-                // Replace the visual right arrow with a hyphen for clean Excel formatting
-                let text = td.innerText.trim().replace(/→/g, '-');
-                row.push(`"${text}"`);
-              });
-              csv.push(row.join(','));
-            }
-          });
-
-          // Create and trigger the download
-          const blob = new Blob(['\uFEFF' + csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = 'Detailed-Trip-Logs.csv';
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        });
-    </script>
-    <script>
-        // 3. Inline Table Editing Logic
-        document.addEventListener('click', function(e) {
-          // Check if the clicked element is an edit button
-          if (e.target.classList.contains('edit-btn')) {
-            const btn = e.target;
-            const row = btn.closest('tr');
-            // Select all cells in the row EXCEPT the last one (the action button column)
-            const cells = row.querySelectorAll('td:not(:last-child)');
-            const isEditing = row.classList.contains('editing');
-
-            if (isEditing) {
-              // SAVE MODE: Turn off editing
-              cells.forEach(cell => {
-                cell.contentEditable = "false";
-              });
-              row.classList.remove('editing');
-              btn.classList.remove('save-mode');
-              btn.textContent = "Edit";
-            } else {
-              // EDIT MODE: Turn on editing
-              cells.forEach(cell => {
-                cell.contentEditable = "true";
-              });
-              row.classList.add('editing');
-              btn.classList.add('save-mode');
-              btn.textContent = "Save";
-
-              // Automatically focus your cursor on the first cell (Date)
-              cells[0].focus();
-            }
-          }
-        });
-    </script> 
-    <script>
-      document.getElementById('trip-search').addEventListener('keyup', function() {
-        let filter = this.value.toLowerCase();
-        let rows = document.querySelectorAll('#trip-table tbody tr');
-
-        rows.forEach(row => {
-          let text = row.textContent.toLowerCase();
-          row.style.display = text.includes(filter) ? '' : 'none';
-        });
-      });
-    </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../assets/js/supabase-client.js"></script>
     <script src="../assets/js/dashboard.js"></script>
+    <script src="../assets/js/data-ui.js"></script>
+    <script src="../assets/js/trips.js"></script>
   </body>
 </html>
