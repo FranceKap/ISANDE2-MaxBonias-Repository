@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Trucks &amp; GPS | FleetFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/dashboard.css" />
+    <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="../assets/css/tracking.css" />
+  </head>
+  <body>
+    <div class="dashboard-layout" id="dashboard-layout">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <div class="sidebar-heading">
+          <a class="company" href="dashboard.html"><span class="company-mark" aria-hidden="true">C</span><span class="company-name">Company Name</span></a>
+          <button class="sidebar-toggle desktop-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">‹</button>
+        </div>
+        <nav class="side-nav">
+          <a class="nav-item" href="dashboard.html"><span aria-hidden="true">▦</span><span>Dashboard</span></a>
+          <a class="nav-item active" href="tracking.html" aria-current="page"><span aria-hidden="true">⌖</span><span>Trucks &amp; GPS</span></a>
+          <a class="nav-item" href="trips_log.html"><span aria-hidden="true">▤</span><span>Trips</span></a>
+          <a class="nav-item" href="drivers.html"><span aria-hidden="true">♙</span><span>Drivers</span></a>
+          <a class="nav-item" href="payroll.html"><span aria-hidden="true">₱</span><span>Payroll</span></a>
+          <a class="nav-item" href="reports.html"><span aria-hidden="true">▥</span><span>Reports</span></a>
+        </nav>
+        <div class="sidebar-bottom"><button class="logout-button" type="button"><span>Log out</span></button></div>
+      </aside>
+      <div class="mobile-scrim" id="mobile-scrim" aria-hidden="true"></div>
+      <main class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+          <div class="page-location"><a href="dashboard.html">Home</a><span>/</span><strong>Trucks &amp; GPS</strong></div>
+          <div class="philippine-clock"><div><span id="ph-time">--:-- --</span><small>Philippine time</small></div></div>
+        </header>
+        <section class="workspace gps-workspace" aria-labelledby="tracking-title">
+          <p class="workspace-label">Fleet tracking</p>
+          <h1 id="tracking-title">Trucks &amp; GPS</h1>
+          <p class="gps-intro">Reported phone locations, with a clear record of when each fix was taken and received.</p>
+          <p id="gps-page-message" class="data-message" role="status">Checking staff access…</p>
+
+          <section class="data-card gps-panel" aria-labelledby="current-title">
+            <div class="gps-panel-header"><div><h2 id="current-title" class="panel-title">Current positions</h2><p class="panel-subtitle">Recent means both the fix and receipt are within five minutes, for the current assignment.</p></div></div>
+            <p id="gps-current-message" class="data-message" role="status">Loading locations…</p>
+            <div id="gps-current-map" class="gps-map" role="region" aria-label="Truck position map"></div>
+            <p id="gps-map-message" class="gps-note" role="status"></p>
+            <div class="gps-table-wrap"><table class="data-table"><caption class="gps-sr-only">Current truck reports. All times are Philippine time.</caption><thead><tr><th>Truck</th><th>Driver</th><th>Latitude, longitude</th><th>Reporting</th><th>Fix time (PH)</th><th>Received (PH)</th><th>Speed</th><th>Accuracy</th><th>Battery</th><th>Phone</th></tr></thead><tbody id="gps-current-body"></tbody></table></div>
+            <p class="gps-note">Fresh GPS is a report from a phone, not proof a truck or driver is working. Old queued fixes remain stale. Disabled trucks and phones stop accepting uploads.</p>
+          </section>
+
+          <section class="data-card gps-panel" aria-labelledby="route-title">
+            <h2 id="route-title" class="panel-title">Recorded route</h2>
+            <p class="panel-subtitle">Select a truck and Philippine date. Detailed history is kept for 30 days.</p>
+            <form id="route-form" class="gps-form gps-route-controls">
+              <label>Truck<select id="route-truck" required><option value="">Choose a truck</option></select></label>
+              <label>Philippine date<input id="route-date" type="date" required /></label>
+              <button id="route-load" type="submit" class="gps-primary">Load route</button>
+            </form>
+            <p id="route-message" class="data-message" role="status">Choose a truck and Philippine date, then load its recorded route.</p>
+            <p id="route-summary" class="gps-note" role="status"></p>
+            <div id="gps-route-map" class="gps-map" role="region" aria-label="Recorded truck route map"></div>
+            <p id="route-map-message" class="gps-note" role="status"></p>
+            <div class="gps-table-wrap gps-route-table"><table class="data-table"><caption class="gps-sr-only">Recorded route points</caption><thead><tr><th>Fix time (PH)</th><th>Latitude, longitude</th><th>Speed</th><th>Accuracy</th><th>Battery</th></tr></thead><tbody id="route-body"></tbody></table></div>
+            <button id="route-more" type="button" hidden>Load more points</button>
+          </section>
+
+          <section class="data-card gps-panel" aria-labelledby="devices-title">
+            <h2 id="devices-title" class="panel-title">Enrolled phones</h2>
+            <div class="gps-table-wrap"><table class="data-table"><thead><tr><th>Device identifier</th><th>Label</th><th>Truck</th><th>Driver</th><th>Device status</th></tr></thead><tbody id="device-body"></tbody></table></div>
+          </section>
+
+          <section id="gps-admin" class="data-card gps-panel" aria-labelledby="admin-title" hidden>
+            <h2 id="admin-title" class="panel-title">Manage trucks and phones</h2>
+            <p class="panel-subtitle">Admin only. Each truck can have one enabled phone. Reassignment and credential rotation begin a new assignment.</p>
+            <p id="gps-admin-message" class="data-message" role="status"></p>
+            <div class="gps-admin-grid">
+              <form id="truck-form" class="gps-form">
+                <h3>Truck</h3>
+                <label>New or existing truck<select id="truck-id"><option value="">Add a new truck</option></select></label>
+                <label>Plate number<input id="truck-plate" maxlength="32" autocomplete="off" required /></label>
+                <label>Display name<input id="truck-name" maxlength="120" required /></label>
+                <label class="gps-checkbox"><input id="truck-active" type="checkbox" checked />Truck enabled for GPS uploads</label>
+                <button type="submit" class="gps-primary">Save truck</button>
+                <p class="gps-note">To disable a truck, select it, clear the enabled checkbox and save. Records and history are preserved.</p>
+              </form>
+              <form id="device-form" class="gps-form">
+                <h3>Phone assignment and credential</h3>
+                <label>New or existing phone<select id="device-id"><option value="">Enroll a new phone</option></select></label>
+                <label>Traccar device identifier<input id="device-identifier" maxlength="128" autocomplete="off" required /></label>
+                <label>Phone label<input id="device-label" maxlength="120" autocomplete="off" /></label>
+                <label>Assign to truck<select id="device-truck" required><option value="">Choose a truck</option></select></label>
+                <label>Assign existing driver (optional)<select id="device-driver"><option value="">No driver assigned</option></select></label>
+                <button type="submit" class="gps-primary">Enroll / reassign / rotate URL</button>
+                <button id="disable-device" type="button" class="gps-danger" disabled>Disable selected phone</button>
+                <p class="gps-note">Every save generates a new URL and immediately revokes the previous one. The selected phone is enabled. Disable a truck’s old phone before assigning another phone to it.</p>
+              </form>
+            </div>
+            <div id="device-secret" class="gps-secret" hidden>
+              <h3>One-time Server URL · <span id="secret-device"></span></h3>
+              <p>Copy this private credential into Traccar Client. It is cleared when this page is hidden or left. A lost URL requires rotation.</p>
+              <label for="device-server-url">Server URL</label>
+              <input id="device-server-url" type="text" readonly autocomplete="off" spellcheck="false" aria-describedby="copy-secret-message" />
+              <div class="gps-actions"><button id="copy-server-url" type="button">Copy Server URL</button><button id="clear-server-url" type="button">Clear URL now</button></div>
+              <p id="copy-secret-message" role="status"></p>
+            </div>
+          </section>
+
+          <section class="data-card gps-panel" aria-labelledby="phone-setup-title">
+            <h2 id="phone-setup-title" class="panel-title">Set up Traccar Client on the phone</h2>
+            <ol class="gps-setup">
+              <li>Install <a href="https://www.traccar.org/client/" target="_blank" rel="noopener noreferrer">Traccar Client</a>. Open it and find its device identifier.</li>
+              <li>Ask an administrator to enroll that exact identifier and assign the truck and optional existing driver.</li>
+              <li>Copy the one-time Server URL into the phone’s Server URL setting. Keep the complete URL, including its final private token path, private.</li>
+              <li>Allow precise location and background location. Enable offline buffering and adjust battery restrictions so the phone can report in the background.</li>
+              <li>Start with about a 60-second interval or a suitable movement distance, then start reporting. Verify that a real phone fix reaches this page before relying on background tracking.</li>
+            </ol>
+            <p class="gps-note">Phone signal, permissions and battery controls affect delivery. Offline fixes appear at their recorded time; gaps remain visible.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../assets/js/supabase-client.js"></script>
+    <script src="../assets/js/dashboard.js"></script>
+    <script src="../assets/js/data-ui.js"></script>
+    <script src="/assets/vendor/leaflet/leaflet.js"></script>
+    <script src="../assets/js/gps-ui.js"></script>
+    <script src="../assets/js/tracking.js"></script>
+  </body>
+</html>
