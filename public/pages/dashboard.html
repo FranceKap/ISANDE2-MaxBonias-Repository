@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../assets/css/dashboard.css" />
+    <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="../assets/css/tracking.css" />
   </head>
   <body>
     <div class="dashboard-layout" id="dashboard-layout">
@@ -32,6 +34,7 @@
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5h12v10h-12zM15.5 10h2.8l2.2 2.7v3.8h-5zM7.2 18.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8ZM17.2 18.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                   <span>Trips</span>
               </a>
+              <a class="nav-item" href="tracking.html"><span aria-hidden="true">⌖</span><span>Trucks &amp; GPS</span></a>
               <a class="nav-item" href="drivers.html">
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 20c.5-3.4 2.6-5.3 6.5-5.3s6 1.9 6.5 5.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                   <span>Drivers</span>
@@ -194,25 +197,21 @@
             <div class="data-card tracker-card">
               <div class="tracker-header">
                 <div class="tracker-header-text">
-                  <h3 class="panel-title">Live Driver Tracker</h3>
-                  <p class="panel-subtitle">Metro Manila area</p>
+                  <h3 class="panel-title">Truck GPS reports</h3>
+                  <p class="panel-subtitle">Reported locations and freshness</p>
                 </div>
                 <span class="tracker-status">
                   <span class="attention-dot info" aria-hidden="true"></span>
-                  GPS pending
+                  Phone GPS
                 </span>
               </div>
-              <div class="map-wrap">
-                <iframe
-                  class="map-frame"
-                  src="https://maps.google.com/maps?q=Metro%20Manila%2C%20Philippines&t=&z=11&ie=UTF8&iwloc=&output=embed"
-                  loading="lazy"
-                  title="Live driver tracker map of Metro Manila"
-                  allowfullscreen></iframe>
-              </div>
+              <p id="gps-current-message" class="data-message" role="status">Loading truck locations…</p>
+              <div class="map-wrap"><div id="gps-current-map" class="gps-map" role="region" aria-label="Truck position map"></div></div>
+              <p id="gps-map-message" class="gps-note" role="status"></p>
+              <div class="gps-table-wrap"><table class="data-table"><caption class="gps-sr-only">Truck GPS reports. Times are Philippine time.</caption><thead><tr><th>Truck</th><th>Driver</th><th>Latitude, longitude</th><th>Reporting</th><th>Fix time (PH)</th><th>Received (PH)</th><th>Speed</th><th>Accuracy</th><th>Battery</th><th>Phone</th></tr></thead><tbody id="gps-current-body"></tbody></table></div>
               <div class="tracker-footer">
                 <span>Last updated: <strong id="tracker-updated">--:-- --</strong></span>
-                <span class="muted-action">Source: Google Maps</span>
+                <a href="tracking.html">Trucks &amp; GPS · Manage phones and routes →</a>
               </div>
             </div>
           </div>
@@ -222,5 +221,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../assets/js/supabase-client.js"></script>
     <script src="../assets/js/dashboard.js"></script>
+    <script src="../assets/js/data-ui.js"></script>
+    <script src="/assets/vendor/leaflet/leaflet.js"></script>
+    <script src="../assets/js/gps-ui.js"></script>
+    <script src="../assets/js/gps-dashboard.js"></script>
   </body>
 </html>

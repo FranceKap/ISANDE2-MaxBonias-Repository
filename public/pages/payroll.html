@@ -90,43 +90,48 @@
             <div class="page-header-text">
               <p class="workspace-label">Payroll &amp; Logistics</p>
               <h1 id="page-title">Driver Payroll</h1>
-              <p class="page-subtitle">Pay period: July 21 &ndash; 31, 2025</p>
+              <p class="page-subtitle">Saved driver earnings and payout status</p>
             </div>
             <div class="page-header-actions">
               <label class="pay-period-control">
                 <span>Pay period</span>
-                <select class="filter-select" id="pay-period" aria-label="Select pay period">
-                  <option value="jul-2025">Jul 21 &ndash; 31, 2025</option>
-                  <option value="jul-1-2025">Jul 1 &ndash; 20, 2025</option>
-                  <option value="jun-2025">Jun 21 &ndash; 30, 2025</option>
+                <select class="filter-select" id="pay-period" disabled aria-label="Select pay period">
+                  <option value="">Loading saved periods…</option>
                 </select>
               </label>
-              <button class="btn-primary" id="export-payroll" type="button">
+              <button class="btn-primary" id="export-payroll" type="button" disabled>
                 <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 Export CSV
               </button>
             </div>
           </div>
 
+          <p class="pay-policy-note">Payroll uses completed workdays and their saved rates. Local work includes ordinary-day overtime after eight hours; outside work uses full-trip kilometres with a 10% time-based guarantee. Holiday, rest-day and night-work premiums require separate review.</p>
+          <p class="data-message" id="payroll-message" role="status" aria-live="polite">Loading saved payroll…</p>
+          <form id="payroll-period-form" class="period-entry">
+            <label>Period start<input id="period-start" type="date" min="2026-11-10" required disabled /></label>
+            <label>Period end<input id="period-end" type="date" min="2026-11-10" required disabled /></label>
+            <button class="btn-primary" id="generate-payroll" type="submit" disabled>Generate / Refresh payroll</button>
+          </form>
           <div class="stats-grid payroll-stats">
             <div class="stat-card">
               <span class="detail-label">Total Payroll</span>
-              <span class="stat-card-value" id="stat-total">&#8369;70,800</span>
-              <span class="stat-note" id="stat-total-note">8 drivers &middot; Jul 21&ndash;31</span>
+              <span class="stat-card-value" id="stat-total">—</span>
+              <span class="stat-note" id="stat-total-note">Loading…</span>
             </div>
             <div class="stat-card">
               <span class="detail-label">Paid Out</span>
-              <span class="stat-card-value" id="stat-paid">&#8369;44,625</span>
-              <span class="stat-note" id="stat-paid-note">4 drivers settled</span>
+              <span class="stat-card-value" id="stat-paid">—</span>
+              <span class="stat-note" id="stat-paid-note">Loading…</span>
             </div>
             <div class="stat-card">
               <span class="detail-label">Pending Payouts</span>
-              <span class="stat-card-value" id="stat-pending">&#8369;26,175</span>
-              <span class="stat-note" id="stat-pending-note">4 drivers awaiting payout</span>
+              <span class="stat-card-value" id="stat-pending">—</span>
+              <span class="stat-note" id="stat-pending-note">Loading…</span>
             </div>
             <div class="stat-card">
               <span class="detail-label">Average Net Pay</span>
-              <span class="stat-card-value" id="stat-average">&#8369;8,850</span>
+              <span class="stat-card-value" id="stat-average">—</span>
               <span class="stat-note">Per driver this period</span>
             </div>
           </div>
@@ -156,106 +161,15 @@
                     <th>Action</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr data-status="pending" data-trips="4" data-distance="362" data-hours="10.5" data-base="9050" data-allowance="1200" data-deduction="1050" data-net="9200">
-                    <td>Cardo Dalisay</td>
-                    <td>EMP-4933</td>
-                    <td>4 trips &middot; 362 km<br />10.5 h</td>
-                    <td>&#8369;9,050</td>
-                    <td>&#8369;1,200</td>
-                    <td>&#8369;1,050</td>
-                    <td class="money-text">&#8369;9,200</td>
-                    <td><span class="badge warning status-badge">Pending</span></td>
-                    <td><button class="btn-small" type="button" data-pay>Mark Paid</button></td>
-                  </tr>
-                  <tr data-status="paid" data-trips="6" data-distance="480" data-hours="14" data-base="12000" data-allowance="1500" data-deduction="1350" data-net="12150">
-                    <td>Maricel Santos</td>
-                    <td>EMP-5121</td>
-                    <td>6 trips &middot; 480 km<br />14 h</td>
-                    <td>&#8369;12,000</td>
-                    <td>&#8369;1,500</td>
-                    <td>&#8369;1,350</td>
-                    <td class="money-text">&#8369;12,150</td>
-                    <td><span class="badge success status-badge">Paid</span></td>
-                    <td><span class="muted-action">Settled</span></td>
-                  </tr>
-                  <tr data-status="paid" data-trips="5" data-distance="415" data-hours="12" data-base="10375" data-allowance="1200" data-deduction="1150" data-net="10425">
-                    <td>Ramon Bautista</td>
-                    <td>EMP-5088</td>
-                    <td>5 trips &middot; 415 km<br />12 h</td>
-                    <td>&#8369;10,375</td>
-                    <td>&#8369;1,200</td>
-                    <td>&#8369;1,150</td>
-                    <td class="money-text">&#8369;10,425</td>
-                    <td><span class="badge success status-badge">Paid</span></td>
-                    <td><span class="muted-action">Settled</span></td>
-                  </tr>
-                  <tr data-status="pending" data-trips="3" data-distance="240" data-hours="8" data-base="6000" data-allowance="900" data-deduction="750" data-net="6150">
-                    <td>Liza Mercado</td>
-                    <td>EMP-5240</td>
-                    <td>3 trips &middot; 240 km<br />8 h</td>
-                    <td>&#8369;6,000</td>
-                    <td>&#8369;900</td>
-                    <td>&#8369;750</td>
-                    <td class="money-text">&#8369;6,150</td>
-                    <td><span class="badge warning status-badge">Pending</span></td>
-                    <td><button class="btn-small" type="button" data-pay>Mark Paid</button></td>
-                  </tr>
-                  <tr data-status="paid" data-trips="7" data-distance="560" data-hours="16" data-base="14000" data-allowance="1800" data-deduction="1600" data-net="14200">
-                    <td>Paolo Reyes</td>
-                    <td>EMP-5302</td>
-                    <td>7 trips &middot; 560 km<br />16 h</td>
-                    <td>&#8369;14,000</td>
-                    <td>&#8369;1,800</td>
-                    <td>&#8369;1,600</td>
-                    <td class="money-text">&#8369;14,200</td>
-                    <td><span class="badge success status-badge">Paid</span></td>
-                    <td><span class="muted-action">Settled</span></td>
-                  </tr>
-                  <tr data-status="pending" data-trips="2" data-distance="150" data-hours="5" data-base="3750" data-allowance="600" data-deduction="500" data-net="3850">
-                    <td>Ana Villanueva</td>
-                    <td>EMP-5367</td>
-                    <td>2 trips &middot; 150 km<br />5 h</td>
-                    <td>&#8369;3,750</td>
-                    <td>&#8369;600</td>
-                    <td>&#8369;500</td>
-                    <td class="money-text">&#8369;3,850</td>
-                    <td><span class="badge warning status-badge">Pending</span></td>
-                    <td><button class="btn-small" type="button" data-pay>Mark Paid</button></td>
-                  </tr>
-                  <tr data-status="paid" data-trips="4" data-distance="310" data-hours="9.5" data-base="7750" data-allowance="1000" data-deduction="900" data-net="7850">
-                    <td>Mark Lim</td>
-                    <td>EMP-5419</td>
-                    <td>4 trips &middot; 310 km<br />9.5 h</td>
-                    <td>&#8369;7,750</td>
-                    <td>&#8369;1,000</td>
-                    <td>&#8369;900</td>
-                    <td class="money-text">&#8369;7,850</td>
-                    <td><span class="badge success status-badge">Paid</span></td>
-                    <td><span class="muted-action">Settled</span></td>
-                  </tr>
-                  <tr data-status="pending" data-trips="3" data-distance="275" data-hours="8.5" data-base="6875" data-allowance="900" data-deduction="800" data-net="6975">
-                    <td>Jose Garcia</td>
-                    <td>EMP-5475</td>
-                    <td>3 trips &middot; 275 km<br />8.5 h</td>
-                    <td>&#8369;6,875</td>
-                    <td>&#8369;900</td>
-                    <td>&#8369;800</td>
-                    <td class="money-text">&#8369;6,975</td>
-                    <td><span class="badge warning status-badge">Pending</span></td>
-                    <td><button class="btn-small" type="button" data-pay>Mark Paid</button></td>
-                  </tr>
-                  <tr class="empty-row" id="payroll-empty" hidden>
-                    <td colspan="9">No drivers match your search or filters.</td>
-                  </tr>
+                <tbody><tr><td colspan="9" class="empty-state">Loading saved payroll…</td></tr>
                 </tbody>
                 <tfoot>
                   <tr>
                     <td colspan="3">Period Totals</td>
-                    <td id="total-base">&#8369;69,800</td>
-                    <td id="total-allowance">&#8369;9,100</td>
-                    <td id="total-deduction">&#8369;8,100</td>
-                    <td id="total-net">&#8369;70,800</td>
+                    <td id="total-base">—</td>
+                    <td id="total-allowance">—</td>
+                    <td id="total-deduction">—</td>
+                    <td id="total-net">—</td>
                     <td colspan="2"></td>
                   </tr>
                 </tfoot>
@@ -269,6 +183,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../assets/js/supabase-client.js"></script>
     <script src="../assets/js/dashboard.js"></script>
+    <script src="../assets/js/data-ui.js"></script>
     <script src="../assets/js/payroll.js"></script>
   </body>
 </html>

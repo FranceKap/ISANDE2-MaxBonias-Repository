@@ -1,0 +1,5 @@
+# gps-ingest authenticates with a per-device credential in the function/database.
+# Phone clients do not have Supabase user sessions or project API keys.
+[functions.gps-ingest]
+verify_jwt = false
+entrypoint = "./functions/gps-ingest/index.ts"
