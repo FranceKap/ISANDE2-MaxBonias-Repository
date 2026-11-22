@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff | Max Bonias</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  </head>
+  <body>
+    <div class="dashboard-layout" id="dashboard-layout">
+      <!-- Standard Sidebar (Omitted for brevity) -->
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <div class="sidebar-heading">
+          <a class="company" href="dashboard.html" aria-label="Max Bonias dashboard home">
+            <span class="company-mark" aria-hidden="true">M</span>
+            <span class="company-name">Max Bonias</span>
+          </a>
+          <button class="sidebar-toggle desktop-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m14 7-5 5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+          <nav class="side-nav">
+              <a class="nav-item" href="dashboard.html">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="6.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.8"/></svg>
+                  <span>Dashboard</span>
+              </a>
+              <a class="nav-item" href="trips_log.html">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5h12v10h-12zM15.5 10h2.8l2.2 2.7v3.8h-5zM7.2 18.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8ZM17.2 18.1a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                  <span>Trips</span>
+              </a>
+              <a class="nav-item" href="tracking.html">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="10.5" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 21c-4.4-2.9-7-6.1-7-9.4a7 7 0 0 1 14 0c0 3.3-2.6 6.5-7 9.4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                  <span>Trucks &amp; GPS</span>
+              </a>
+              <a class="nav-item" href="drivers.html">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 20c.5-3.4 2.6-5.3 6.5-5.3s6 1.9 6.5 5.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <span>Drivers</span>
+              </a>
+              <a class="nav-item" href="payroll.html">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9h17M7.5 14h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <span>Payroll</span>
+              </a>
+              <a class="nav-item" href="reports.html">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M5 19.5V11M10 19.5V4.5M15 19.5v-7M20 19.5V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 19.5h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <span>Reports</span>
+              </a>
+          </nav>
+
+        <div class="sidebar-bottom">
+          <a class="nav-item active" href="staff.html" aria-current="page" data-admin-only>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.4-3 2.4-4.8 5.5-4.8s5.1 1.8 5.5 4.8M16 6.5a2.6 2.6 0 0 1 0 5M17.5 14.6c1.8.5 2.8 2 3 4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Staff</span>
+          </a>
+          <button class="logout-button" type="button" title="Log out">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M10.5 5H6.75A1.75 1.75 0 0 0 5 6.75v10.5A1.75 1.75 0 0 0 6.75 19h3.75M14 8l4 4-4 4M18 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Log out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="mobile-scrim" id="mobile-scrim" aria-hidden="true"></div>
+      <main class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="page-location"><a href="dashboard.html">Home</a><span>/</span><strong>Staff</strong></div>
+          <div class="topbar-actions">
+            <div class="philippine-clock" aria-label="Current Philippine time">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5.3l3.5 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div><span id="ph-time">--:-- --</span><small>Philippine time</small></div>
+            </div>
+            <button class="user-button" type="button" aria-label="Account">
+              <span class="user-avatar">A</span><span class="user-name">Admin</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="workspace">
+          <p class="workspace-label">Administration</p>
+          <h1>Staff access</h1>
+          <p class="page-subtitle">Choose who can sign in to this app and what they can do.</p>
+          <div class="heading-rule"></div>
+          <p class="data-message" id="staff-message" role="status" aria-live="polite">Loading staff…</p>
+
+          <div class="data-card staff-grant">
+            <h3 class="panel-title">Grant or change access</h3>
+            <p class="panel-subtitle staff-help">First create the person's login in Supabase (Authentication &rarr; Users &rarr; Add user), then grant access here using the same email.</p>
+            <form id="staff-form" class="record-grid staff-form">
+              <label>Login email *<input type="email" id="staff-email" required autocomplete="off" /></label>
+              <label>Display name *<input id="staff-name" required minlength="2" maxlength="40" autocomplete="off" /></label>
+              <label>Role *<select id="staff-role">
+                <option value="manager">Manager &mdash; day-to-day operations</option>
+                <option value="finance">Finance &mdash; payroll and reports</option>
+                <option value="admin">Admin &mdash; everything, including deletes and staff</option>
+              </select></label>
+              <div class="record-actions"><button class="btn-primary-report" type="submit">Grant access</button></div>
+            </form>
+          </div>
+
+          <div class="data-card">
+            <h3 class="panel-title">Logins</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead><tr><th>Email</th><th>Display name</th><th>Role</th><th>Access</th><th>Last sign-in</th><th>Action</th></tr></thead>
+                <tbody id="staff-body"><tr><td colspan="6" class="empty-state">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="/assets/vendor/supabase/supabase.js"></script>
+    <script src="../assets/js/supabase-client.js"></script>
+    <script src="../assets/js/dashboard.js"></script>
+    <script src="../assets/js/data-ui.js"></script>
+    <script src="../assets/js/staff.js"></script>
+  </body>
+</html>

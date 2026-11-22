@@ -32,11 +32,17 @@ Keep the real values in the root `.env` file, using `.env.example` as the templa
 
 Never add `SUPABASE_SERVICE_ROLE_KEY` or any secret key to the browser, `public/`, or this repository. Configure Row Level Security policies for every database table before querying it from the app.
 
-## Admin sign-in
+## Staff sign-in and access
 
-This app intentionally has no public sign-up flow. Create exactly one user manually in Supabase Dashboard under **Authentication > Users > Add user**, using the email and password you want to use as the sample admin profile. Set that exact email in `SUPABASE_ALLOWED_ADMIN_EMAIL` in `.env`, then restart `npm run dev`.
+This app has no public sign-up. Keep **Allow new users to sign up** disabled in the Supabase project's Authentication settings.
 
-The login page uses Supabase Auth and rejects every authenticated user whose email does not match `SUPABASE_ALLOWED_ADMIN_EMAIL`. Keep **Allow new users to sign up** disabled in the Supabase project's Authentication settings. Never put the admin password in source control or `.env`.
+Access is decided by an **active staff profile** in the database (the same rule row-level security enforces), not by an email in `.env`:
+
+1. Create the person's login in Supabase Dashboard under **Authentication > Users > Add user**.
+2. An admin opens **Staff** in the app sidebar and grants access to that email as **Admin**, **Manager** or **Finance**.
+3. Revoking access deactivates the profile; it is never deleted, so past trips and payments keep their attribution.
+
+Only admins see the Staff page and delete buttons, and the database rejects non-admin changes regardless. The first admin profile is created by `20251106000400_admin_profile.sql`. Never put passwords in source control or `.env`.
 
 ## Supabase driver pay and payroll
 

@@ -1394,3 +1394,12 @@ button:disabled { cursor: wait; }
 .profile-actions { display: flex; gap: 10px; margin-left: auto; align-self: flex-start; }
 @media (max-width: 640px) { .record-grid { grid-template-columns: 1fr; } .profile-actions { margin-left: 0; } }
 .toolbar-split #driver-add { margin-left: auto; }
+
+/* Staff page */
+.staff-grant { padding-bottom: 18px; }
+.staff-help { padding: 0 20px; margin: -6px 0 12px; }
+.staff-form { padding: 0 20px; grid-template-columns: 1.3fr 1fr 1.3fr; align-items: end; }
+.staff-form .record-actions { grid-column: 1 / -1; margin: 0; }
+.staff-revoke { margin-left: 6px; padding: 5px 10px; font-size: .75rem; }
+.badge.neutral { background: #eef2f6; color: #475569; }
+@media (max-width: 760px) { .staff-form { grid-template-columns: 1fr; } }

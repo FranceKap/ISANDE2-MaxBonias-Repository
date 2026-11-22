@@ -8,8 +8,6 @@ const timeDisplay = document.querySelector("#ph-time");
 const greeting = document.querySelector("#greeting");
 const trackerUpdated = document.querySelector("#tracker-updated");
 const logoutButton = document.querySelector(".logout-button");
-const userName = document.querySelector(".user-name");
-const userAvatar = document.querySelector(".user-avatar");
 
 function getManilaHour() {
   const hour = new Intl.DateTimeFormat("en-US", {
@@ -35,7 +33,8 @@ function updatePhilippineTime() {
   if (!greeting) return;
   const hour = getManilaHour();
   const partOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-  document.querySelector("#greeting").textContent = `Good ${partOfDay}, Admin!`;
+  const name = greeting.dataset.name || window.supabaseAuth?.staff?.username || "Admin";
+  greeting.textContent = `Good ${partOfDay}, ${name}!`;
 }
 
 function setDesktopSidebar(collapsed) {
@@ -71,14 +70,6 @@ try {
 desktopToggle?.addEventListener("click", () => setDesktopSidebar(!layout.classList.contains("sidebar-collapsed")));
 mobileMenu?.addEventListener("click", () => setMobileSidebar(!sidebar.classList.contains("mobile-open")));
 scrim?.addEventListener("click", () => setMobileSidebar(false));
-
-window.supabaseReady?.then(async (supabaseClient) => {
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  if (!session || !window.supabaseAuth.isAllowedUser(session.user)) return;
-
-  if (userName) userName.textContent = "Admin";
-  if (userAvatar) userAvatar.textContent = "A";
-});
 
 logoutButton?.addEventListener("click", async () => {
   logoutButton.disabled = true;

@@ -60,14 +60,13 @@ const server = createServer(async (request, response) => {
     const environment = await readEnvironment();
     const key = environment.SUPABASE_PUBLISHABLE_KEY || environment.SUPABASE_ANON_KEY;
     const projectUrl = environment.SUPABASE_URL && normaliseSupabaseProjectUrl(environment.SUPABASE_URL);
-    const allowedAdminEmail = environment.SUPABASE_ALLOWED_ADMIN_EMAIL?.trim().toLowerCase();
 
-    if (!projectUrl || !key || !allowedAdminEmail) {
-      sendJson(response, 503, { error: "Supabase URL, browser key, or allowed admin email is not configured." });
+    if (!projectUrl || !key) {
+      sendJson(response, 503, { error: "Supabase URL or browser key is not configured." });
       return;
     }
 
-    sendJson(response, 200, { url: projectUrl, key, allowedAdminEmail });
+    sendJson(response, 200, { url: projectUrl, key });
     return;
   }
 

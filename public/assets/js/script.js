@@ -79,9 +79,10 @@ form.addEventListener("submit", (event) => {
       });
 
       if (error) throw error;
-      if (!window.supabaseAuth.isAllowedUser(data.user)) {
+      window.supabaseAuth.staff = await window.supabaseAuth.loadStaff().catch(() => null);
+      if (!window.supabaseAuth.staff) {
         await window.supabaseAuth.signOut();
-        throw new Error("This account is not authorized to access the dashboard.");
+        throw new Error("This account does not have staff access. Ask an admin to grant it on the Staff page.");
       }
 
       if (remember.checked) {
@@ -104,5 +105,5 @@ form.addEventListener("submit", (event) => {
 const authError = new URLSearchParams(window.location.search).get("auth");
 if (authError === "unauthorized") {
   status.classList.add("error");
-  status.textContent = "This account is not authorized to access the dashboard.";
+  status.textContent = "This account does not have staff access. Ask an admin to grant it on the Staff page.";
 }
