@@ -27,7 +27,7 @@
 
 ### Task 1: Database contracts and transactional calculations
 
-**Files:** create supabase/migrations/0005_driver_pay.sql, tests/database.test.mjs, tests/helpers/database.mjs; modify package.json and .gitignore for test dependencies.
+**Files:** create supabase/migrations/20261110103147_driver_pay.sql, tests/database.test.mjs, tests/helpers/database.mjs; modify package.json and .gitignore for test dependencies.
 
 **Interfaces:** authenticated RPCs `save_driver_trip(p_trip jsonb) -> bigint`, `generate_driver_payroll(p_start date,p_end date) -> bigint`, `pay_driver_payroll(p_record_id bigint,p_expected_version uuid,p_expected_net numeric) -> void`; read-only `driver_daily_pay` view. Trip payload includes optional id/entry_key, driver_id, trip_date, origin, destination, destination_area, distance_km, hours, status. Existing tables remain readable by staff. New `driver_pay_policies` and `driver_workdays` hold effective policies and daily snapshots.
 

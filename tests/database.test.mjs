@@ -271,7 +271,7 @@ test('legacy payroll dated after policy start remains preserved across migration
     insert into public.payroll_periods(start_date,end_date) values('2026-11-10','2026-11-10');
     insert into public.payroll_records(payroll_period_id,driver_id,base_pay,net_pay) values(1,1,6300,6300);
     alter table public.payroll_periods drop column calculation_mode;`);
-  await db.exec(await readFile(new URL('../supabase/migrations/0005_driver_pay.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../supabase/migrations/20261110103147_driver_pay.sql', import.meta.url), 'utf8'));
   await assert.rejects(generate(), /histor|legacy/i);
   const row = await record();
   assert.equal(row.net_pay, '6300.00');

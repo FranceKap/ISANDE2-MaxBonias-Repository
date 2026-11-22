@@ -46,11 +46,11 @@ The Trips and Payroll pages read saved Supabase data. Trips are created/edited t
 
 Use the SQL Editor in the **intended Supabase project**. Apply migrations in numerical order, once each, if they have not already been applied:
 
-1. `supabase/migrations/0001_init.sql`: base tables, RLS and staff helpers.
-2. `supabase/migrations/0002_seed.sql`: **optional demonstration data**, including historical trips/payroll. Skip this on a production database that should start empty.
-3. `supabase/migrations/0003_harden_helper_function_grants.sql`: helper permissions.
-4. `supabase/migrations/0004_admin_profile.sql`: links the original sample admin email. For another admin email, use the profile-link SQL below instead.
-5. `supabase/migrations/0005_driver_pay.sql`: exact rate precision, effective-dated policies, daily snapshots, daily pay view and financial RPCs.
+1. `supabase/migrations/20251106000100_init_schema.sql`: base tables, RLS and staff helpers.
+2. `supabase/migrations/20251106000200_seed_payroll_demo.sql`: **optional demonstration data**, including historical trips/payroll. Skip this on a production database that should start empty.
+3. `supabase/migrations/20251106000300_harden_helper_function_grants.sql`: helper permissions.
+4. `supabase/migrations/20251106000400_admin_profile.sql`: links the original sample admin email. For another admin email, use the profile-link SQL below instead.
+5. `supabase/migrations/20261110103147_driver_pay.sql`: exact rate precision, effective-dated policies, daily snapshots, daily pay view and financial RPCs.
 
 For a database that already has migrations 0001–0004, run **only 0005**. It preserves existing trips, payroll, allowances and deductions. It replaces direct browser writes to financial tables with validated RPCs. PostgreSQL 15 or later is required.
 

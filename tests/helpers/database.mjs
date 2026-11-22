@@ -5,7 +5,7 @@ export const staffId = '11111111-1111-4111-8111-111111111111';
 export const outsiderId = '22222222-2222-4222-8222-222222222222';
 
 export async function database(options = {}) {
-  const migrations = await Promise.all(['0001_init.sql', '0003_harden_helper_function_grants.sql', '0005_driver_pay.sql']
+  const migrations = await Promise.all(['20251106000100_init_schema.sql', '20251106000300_harden_helper_function_grants.sql', '20261110103147_driver_pay.sql']
     .map(name => readFile(new URL(`../../supabase/migrations/${name}`, import.meta.url), 'utf8')));
   const db = new PGlite(options);
   await db.exec(`
