@@ -43,6 +43,28 @@ test('form POST merges Server URL token with body fix and aliases', async () => 
   assert.equal(calls[0][2].bearing, 90);
 });
 
+test('token in the issued Server URL path authenticates a form POST', async () => {
+  const token = 'a'.repeat(64);
+  for (const url of [`${base}/${token}`, `https://example.supabase.co/gps-ingest/${token}`]) {
+    const { handle, calls } = receiver();
+    const response = await handle(new Request(url, {
+      method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'id=68454377&lat=14.5&lon=120.9&timestamp=1794268800&batt=47',
+    }));
+    assert.equal(response.status, 200);
+    assert.equal(calls[0][0], '68454377');
+    assert.equal(calls[0][1], token);
+    assert.equal(calls[0][2].battery_percent, 47);
+  }
+});
+
+test('path token conflicting with a query token is rejected', async () => {
+  const { handle, calls } = receiver();
+  const response = await handle(new Request(`${base}/${'a'.repeat(64)}?token=other&id=phone-1&lat=0&lon=0&timestamp=1794268800`));
+  assert.equal(response.status, 400);
+  assert.equal(calls.length, 0);
+});
+
 for (const timestamp of ['1794268800', '1794268800000', '2026-11-10T00:00:00Z', '2026-11-10 00:00:00', '2026-11-10T08:00:00+08:00']) {
   test(`timestamp ${timestamp} is normalized explicitly in UTC`, async () => {
     const { handle, calls } = receiver();

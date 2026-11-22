@@ -101,7 +101,16 @@ function one(fields, keys, normalize = value => value) {
 export async function parseRequest(request) {
   if (new TextEncoder().encode(request.url).byteLength > MAX_BYTES) throw new ProtocolError(413);
   const fields = new Map();
-  parseForm(new URL(request.url).search.slice(1), fields);
+  const url = new URL(request.url);
+  parseForm(url.search.slice(1), fields);
+  // The Server URL issued to phones carries the device token as the final path
+  // segment (/gps-ingest/<token>), because some Traccar clients replace the query.
+  const pathToken = /\/gps-ingest\/([^/]+)\/?$/.exec(url.pathname);
+  if (pathToken) {
+    let value;
+    try { value = decodeURIComponent(pathToken[1]); } catch { throw new ProtocolError(); }
+    fields.set('token', [...(fields.get('token') || []), value]);
+  }
   if (request.method === 'POST') {
     const mediaType = (request.headers.get('content-type') || '').split(';', 1)[0].trim().toLowerCase();
     if (mediaType !== 'application/x-www-form-urlencoded') throw new ProtocolError(415);

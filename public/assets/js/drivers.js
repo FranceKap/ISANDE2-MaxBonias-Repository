@@ -244,7 +244,37 @@
       .order('id', { ascending: false }));
     renderProfile(driver, trips);
     ui.message(profileMessage, '');
+    wireProfileActions(client, driver);
   }
+
+  // --- Edit / delete from the profile page ---
+  let profileActionsWired = false;
+  function wireProfileActions(client, driver) {
+    const edit = document.querySelector('#driver-edit');
+    const remove = document.querySelector('#driver-delete');
+    profileDriver = driver;
+    if (profileActionsWired) return;
+    profileActionsWired = true;
+    edit?.addEventListener('click', async () => {
+      const saved = await window.DriverForm.open(client, profileDriver);
+      if (saved == null) return;
+      await loadProfile(client);
+      ui.message(profileMessage, 'Driver details saved.');
+    });
+    remove?.addEventListener('click', async () => {
+      const name = fullName(profileDriver);
+      if (!window.confirm(`Delete ${name} (${profileDriver.employee_id}) permanently?
+
+This cannot be undone. Drivers with trips, payroll or GPS history cannot be deleted; set them to Inactive instead.`)) return;
+      remove.disabled = true;
+      ui.message(profileMessage, 'Deleting driver…');
+      const { error } = await client.rpc('delete_driver', { p_id: profileDriver.id });
+      remove.disabled = false;
+      if (error) { ui.message(profileMessage, error.message, true); return; }
+      window.location.replace(`drivers.html?deleted=${encodeURIComponent(name)}`);
+    });
+  }
+  let profileDriver = null;
 
   function openDriver(id) {
     window.location.href = `driver-detail.html?id=${encodeURIComponent(id)}`;
@@ -272,7 +302,19 @@
         rosterClient = client;
         rosterSearch?.addEventListener('input', renderRoster);
         rosterRefresh?.addEventListener('click', refreshRoster);
+        document.querySelector('#driver-add')?.addEventListener('click', async () => {
+          const savedId = await window.DriverForm.open(client, null);
+          if (savedId == null) return;
+          await fetchRoster();
+          const added = drivers.find(d => String(d.id) === String(savedId));
+          ui.message(rosterMessage, `${added ? fullName(added) : 'Driver'} added to the roster. ${drivers.length} drivers on the roster.`);
+        });
         await fetchRoster();
+        const deleted = new URLSearchParams(window.location.search).get('deleted');
+        if (deleted) {
+          ui.message(rosterMessage, `${deleted} was deleted. ${drivers.length} driver${drivers.length === 1 ? '' : 's'} on the roster.`);
+          window.history.replaceState(null, '', 'drivers.html');
+        }
       } else if (profileMessage) {
         await loadProfile(client);
       }

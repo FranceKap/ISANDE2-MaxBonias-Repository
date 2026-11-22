@@ -40,6 +40,8 @@
     for (const field of $('gps-admin').querySelectorAll('form input,form select,form button')) field.disabled = locked || !admin || !metadataReady;
     $('device-identifier').readOnly = Boolean($('device-id').value);
     $('disable-device').disabled = locked || !admin || !metadataReady || !$('device-id').value;
+    $('delete-device').disabled = locked || !admin || !metadataReady || !$('device-id').value;
+    $('delete-truck').disabled = locked || !admin || !metadataReady || !$('truck-id').value;
   }
   function populateTruck() {
     const row = trucks.find(row => String(row.id) === $('truck-id').value);
@@ -56,7 +58,7 @@
     $('device-driver').value = row?.driver_id ?? '';
     lockForms(busy);
   }
-  $('truck-id').addEventListener('change', populateTruck);
+  $('truck-id').addEventListener('change', () => { populateTruck(); lockForms(busy); });
   $('device-id').addEventListener('change', populateDevice);
 
   async function metadata() {
@@ -87,6 +89,7 @@
 
   // Never render backend errors verbatim: a failed credential RPC may contain a
   // token in its transport error. A committed write with failed reads is uncertain.
+  class ShownError extends Error {}
   async function mutate(operation, label) {
     if (!admin || busy || !metadataReady) return;
     clearSecret(); busy = true; lockForms(true);
@@ -99,8 +102,10 @@
         metadataReady = false;
         ui.message($('gps-admin-message'), 'Change was accepted, but reload failed. Reload the page to review current assignments before another change.', true);
       }
-    } catch {
+    } catch (error) {
       if (!committed) clearSecret();
+      // Only delete operations raise ShownError; their messages never contain credentials.
+      if (error instanceof ShownError) { ui.message($('gps-admin-message'), error.message, true); return; }
       ui.message($('gps-admin-message'), 'Could not confirm the change. Reload to review the current truck/device state; rotate a phone credential if its URL was not received.', true);
     } finally { busy = false; lockForms(false); }
   }
@@ -140,6 +145,33 @@
       const { data, error } = await client.rpc('gps_disable_device', { p_device_id: deviceId });
       if (error || data !== null) throw new Error('Unknown disable result');
     }, 'Phone disabled. Its credential no longer accepts uploads.');
+  });
+
+  $('delete-truck').addEventListener('click', () => {
+    const truckId = id($('truck-id').value);
+    const truck = trucks.find(row => String(row.id) === String(truckId));
+    if (!truckId || !truck) return;
+    if (!window.confirm(`Delete truck ${truck.plate_number} · ${truck.name} permanently?
+
+This cannot be undone. Trucks with phones or GPS history cannot be deleted; clear "Truck enabled" to disable them instead.`)) return;
+    void mutate(async () => {
+      const { error } = await client.rpc('gps_delete_truck', { p_id: truckId });
+      if (error) throw new ShownError(error.message);
+      $('truck-id').value = ''; populateTruck();
+    }, `Truck ${truck.plate_number} deleted.`);
+  });
+  $('delete-device').addEventListener('click', () => {
+    const deviceId = id($('device-id').value);
+    const device = devices.find(row => String(row.id) === String(deviceId));
+    if (!deviceId || !device) return;
+    if (!window.confirm(`Delete phone ${device.identifier} · ${device.label} permanently?
+
+This cannot be undone. Phones that have reported locations cannot be deleted; disable them instead.`)) return;
+    void mutate(async () => {
+      const { error } = await client.rpc('gps_delete_device', { p_id: deviceId });
+      if (error) throw new ShownError(error.message);
+      $('device-id').value = ''; populateDevice();
+    }, `Phone ${device.identifier} deleted.`);
   });
 
   function routeSummary() {

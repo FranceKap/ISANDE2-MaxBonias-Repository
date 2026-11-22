@@ -61,7 +61,7 @@
       ui.cell(row, trip.hours);
       ui.cell(row, trip.pay_basis === 'distance' ? 'Distance' : 'Hours');
       ui.cell(row, ui.currency(trip.total_pay), 'money-text');
-      ui.cell(row, trip.status.replaceAll('_', ' '));
+      { const label = trip.status.replaceAll('_', ' '); ui.cell(row, label.charAt(0).toUpperCase() + label.slice(1)); }
       const action = ui.cell(row, '');
       if (locked(trip)) action.textContent = 'Read-only';
       else {

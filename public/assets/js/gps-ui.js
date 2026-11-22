@@ -41,10 +41,21 @@
     try {
       const L = window.L;
       if (!L || !element) throw new Error('Map unavailable');
-      instance = L.map(element).setView([12.5, 122], 5);
+      // Wheel zoom is off until the map is clicked, so scrolling the page over it still scrolls the page.
+      instance = L.map(element, { scrollWheelZoom: false, minZoom: 4 }).setView([12.5, 122], 6);
+      instance.on('click focus', () => instance.scrollWheelZoom.enable());
+      instance.on('mouseout blur', () => instance.scrollWheelZoom.disable());
+      // OpenStreetMap blocks tile requests without a Referer; pages using a
+      // no-referrer policy still send just this site's origin for map tiles.
+      let loadedTiles = 0, failedTiles = 0;
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      }).on('tileerror', unavailable).addTo(instance);
+        maxZoom: 19, referrerPolicy: 'origin',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).on('tileload', () => { loadedTiles++; })
+        .on('tileerror', () => { failedTiles++; if (!loadedTiles && failedTiles >= 4) unavailable(); })
+        .addTo(instance);
+      // Keep tiles aligned when the sidebar collapses or the window resizes.
+      if (typeof ResizeObserver === 'function') new ResizeObserver(() => instance.invalidateSize()).observe(element);
       layer = L.layerGroup().addTo(instance);
       ui.message(message, 'OpenStreetMap · Markers show reported positions; freshness is listed below.');
     } catch { unavailable(); }
