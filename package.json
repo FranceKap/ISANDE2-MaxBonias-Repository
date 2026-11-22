@@ -4,7 +4,8 @@
     "dev": "node server/dev-server.mjs",
     "start": "node server/dev-server.mjs",
     "test": "node --test tests/*.test.mjs",
-    "vendor:supabase": "node -e \"require('fs').copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','public/assets/vendor/supabase/supabase.js')\""
+    "vendor:supabase": "node -e \"require('fs').copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','public/assets/vendor/supabase/supabase.js')\"",
+    "build": "node scripts/build.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.16",

@@ -110,14 +110,33 @@ This scope handles **ordinary daytime workdays**. Holiday/rest-day premiums, nig
 
 Trip changes invalidate pending payroll; refresh before payment. The first payment verifies that **all drivers** in the period are up to date, then locks that period against trip changes and regeneration. Remaining saved pending records can still be marked paid. Repeating a payment request does not duplicate the payment. Create requests carry an entry key so a retry does not create a second trip. Historical payroll is displayed and paid as saved, never recalculated using current rates.
 
-Financial mutations share a PostgreSQL transaction advisory lock, appropriate for this small single-admin app. Staff have read access through RLS but cannot bypass the RPCs to overwrite pay amounts or unlock paid periods. Browser deletion of drivers/profiles and browser writes to adjustment/cash-advance tables are also restricted to protect payment history and attribution; maintain those through database administration until dedicated validated workflows exist.
+Financial mutations share a PostgreSQL transaction advisory lock, appropriate for this small app. Staff have read access through RLS but cannot bypass the RPCs to overwrite pay amounts or unlock paid periods. Drivers, trucks and phones can be deleted only while they have no history; trips, payroll, GPS positions and deducted cash advances are always kept.
 
 Mark Paid submits the saved `payment_version` and reviewed net amount as well as the record ID. Recalculation in another tab invalidates that review. Every pending driver's net pay must be nonnegative before the first payment. A successful payment followed by a failed reload clears stale totals and disables actions/export until the page is reloaded.
 
 Pre-existing periods receive `calculation_mode = 'legacy'` during migration, even when their dates are after the policy start. They are preserved and paid as saved. New generation refuses ranges containing unclassified completed legacy trips. Cancelling or moving the last completed trip removes an unadjusted pending payroll row; adjustment-only rows remain. Future work can be scheduled, but cannot be marked completed or included in a future-ended payroll run/settlement. These date checks use Philippine time on the database server.
 
-To add a future rate, insert a new effective-dated row in `public.driver_pay_policies` through the SQL Editor. Do not overwrite old policies or daily snapshots. A driver's first entry on a work date snapshots the applicable policy; subsequent edits on that workday retain it. Update policies before recording future workdays. The existing legacy `pay_rates` table is preserved for history; new calculations use `driver_pay_policies`.
+### Cash advances, pay rates and payslips
+
+- **Cash advances** (Payroll page): record an advance for an active driver. The next time payroll is generated or refreshed, outstanding advances are deducted oldest first, only as far as that period's pay allows, so net pay never goes negative; the rest carries over. Refreshing never deducts an advance twice. An advance can be removed only until it has been deducted.
+- **Pay rates** (Payroll page, admin only): schedule a new rate from a future date. Past and current rates cannot be changed, and a scheduled rate can be cancelled until it is used. A driver's first entry on a work date snapshots the rate in effect that day.
+- **Payslips**: select a saved period and choose **Print payslips** for one printable page per driver, with itemised cash advances.
+
+Statutory deductions (SSS, PhilHealth, Pag-IBIG, withholding tax) are intentionally not calculated.
+
+### Audit log
+
+Database triggers record every insert, change and delete on drivers, trips, payroll periods and records, cash advances, pay rates, trucks, GPS phones and staff access: who did it, when, and the fields that changed. Admins view it on **Audit log**; nobody can edit or delete entries from the app. The dashboard also listens to Supabase Realtime and refreshes within seconds of a change (with a 30-second fallback).
 
 ### Verification
 
 Run `npm ci`, then `npm test`. The development-only PGlite dependency runs the migrations and financial functions in an isolated PostgreSQL-compatible database; jsdom exercises the actual form and page scripts with that database behind a Supabase transport adapter. The fixture simulates Supabase's default table grants and fixes the test database's work date to November 20, 2026, so rate-change and future-date tests remain repeatable. No test writes to hosted Supabase or transfers money. The tests cover money precision, guarantees, mixed workdays, history, stale payment, access controls, trip edits/cancellation, reload persistence and CSV escaping. These checks do not replace a hosted Supabase/PostgREST integration check or a multi-connection PostgreSQL concurrency test.
+
+## Hosting
+
+The site is static; Supabase is the backend. To publish it:
+
+1. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (in `.env` or the host's build environment) and run `npm run build`. This writes `dist/`, including `dist/api/supabase-config` with the URL and the publishable key (both are meant for browsers) and a `_headers` file for hosts that support it. The build refuses secret or service-role keys.
+2. Deploy `dist/` to any static host (Netlify, Cloudflare Pages, Vercel, GitHub Pages, …). With Netlify or Cloudflare Pages, use build command `npm ci && npm run build` and output directory `dist`.
+3. In Supabase: **Authentication → URL Configuration**, set the Site URL to the hosted address. Also consider enabling leaked-password protection under **Authentication → Providers → Email**.
+4. The GPS endpoint is the `gps-ingest` Edge Function on Supabase and is unaffected by where the site is hosted.

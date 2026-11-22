@@ -147,7 +147,15 @@ test('expired buffered fixes are acknowledged without storage', async () => {
   assert.equal(await count(), 0);
 });
 
+// The rate limit counts per clock minute. Start throttling tests well away from a
+// minute boundary so the counter cannot reset partway through a test.
+async function awayFromMinuteEdge() {
+  const second = new Date().getSeconds() + new Date().getMilliseconds() / 1000;
+  if (second > 45) await new Promise(resolve => setTimeout(resolve, (60.2 - second) * 1000));
+}
+
 test('per-device throttling persists across retries', async () => {
+  await awayFromMinuteEdge();
   const point = fix();
   await ingest(point);
   for (let i = 1; i < 120; i++) assert.equal((await ingest(point)).status, 'duplicate');
@@ -187,6 +195,7 @@ test('retention deletes old history while preserving latest metadata and payroll
 });
 
 test('authenticated invalid/conflicting fixes still consume the device rate limit', async () => {
+  await awayFromMinuteEdge();
   const point = fix(); await ingest(point);
   await db.exec('update private.gps_rate_limits set requests=119');
   assert.equal((await ingest({ ...point, latitude: 15 })).status, 'invalid');
