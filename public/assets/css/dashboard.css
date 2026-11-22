@@ -1403,3 +1403,11 @@ button:disabled { cursor: wait; }
 .staff-revoke { margin-left: 6px; padding: 5px 10px; font-size: .75rem; }
 .badge.neutral { background: #eef2f6; color: #475569; }
 @media (max-width: 760px) { .staff-form { grid-template-columns: 1fr; } }
+
+/* Payroll: advances & rates */
+.card-help { padding: 0 20px; margin: -6px 0 12px; }
+.inline-form { padding: 0 20px 8px; grid-template-columns: repeat(4, 1fr); align-items: end; }
+.inline-form .record-actions { grid-column: 1 / -1; margin: 0; }
+.rate-form { grid-template-columns: repeat(3, 1fr); padding-top: 14px; }
+@media (max-width: 900px) { .inline-form, .rate-form { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .inline-form, .rate-form { grid-template-columns: 1fr; } }
