@@ -220,8 +220,6 @@ test('runtime entrypoint sends normalized RPC with service credentials and sanit
   const environment = { SUPABASE_URL: 'https://runtime.example/', SUPABASE_SERVICE_ROLE_KEY: 'runtime-service-secret' };
   const outgoing = [];
   let mode = 'saved';
-  // Deno treats this entrypoint as an ES module; make Node use the same format
-  // without changing the application's package type just for this runtime test.
   const entrypoint = new URL('../supabase/functions/gps-ingest/index.ts', import.meta.url).href;
   const hook = registerHooks({ load(url, context, nextLoad) {
     return nextLoad(url, url === entrypoint ? { ...context, format: 'module-typescript' } : context);

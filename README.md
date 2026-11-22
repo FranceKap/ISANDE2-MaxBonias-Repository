@@ -1,5 +1,5 @@
-# ISANDE2-MaxBonias-Repository
-Trucking Tracker Software Repository for ISANDE2
+# FleetFlow
+Trucking management system for GoKyzer Trucking (ISANDE2)
 
 ## Phone GPS tracking
 
@@ -7,7 +7,7 @@ Open **Trucks & GPS** from the dashboard to register a truck, enroll the device 
 
 The receiver uses `https://zthgjppxrhpcxwfxkwcf.supabase.co/functions/v1/gps-ingest/<device-token>`. It accepts Traccar GET/form POST and uses device credentials rather than an admin login. Truck locations refresh every 15 seconds while the page is visible; fixes older than five minutes are stale. Route history uses Philippine calendar dates, pagination and visible gaps. GPS history is retained for 30 days; payroll is calculated separately.
 
-Deployment requires the two timestamped `truck_gps` migrations and the `gps-ingest` Edge Function. Its gateway JWT check is disabled only because the function/database enforce per-device authentication. The local `supabase/config.toml` records this setting. The hosted deployment status is recorded in the GPS progress document. Actual phone/background delivery must be verified on the installed client.
+Deployment requires the two timestamped `truck_gps` migrations and the `gps-ingest` Edge Function. Its gateway JWT check is disabled only because the function/database enforce per-device authentication. The local `supabase/config.toml` records this setting. Actual phone/background delivery must be verified on the installed client.
 
 ## Project structure
 

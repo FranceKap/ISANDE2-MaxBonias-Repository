@@ -1,8 +1,5 @@
 (() => {
   'use strict';
-  // Dashboard metrics and attention items, computed from saved Supabase data.
-  // The "current pay period" is the latest saved payroll period; with none saved,
-  // the current Philippine calendar month is used instead.
   const ui = window.FleetDataUI;
   const $ = id => document.getElementById(id);
   const LONG_DAY_HOURS = 16;
@@ -68,7 +65,6 @@
     const active = drivers.filter(d => d.employment_status === 'active');
     const label = range(period.start_date, period.end_date);
 
-    // Metrics
     const payroll = records.reduce((sum, r) => sum + Number(r.net_pay || 0), 0);
     setText('stat-payroll', records.length ? peso(payroll) : '—');
     setText('stat-payroll-note', records.length
@@ -81,7 +77,6 @@
     setText('stat-paid', String(paid));
     setText('stat-paid-of', records.length ? `of ${records.length}` : '');
 
-    // Attention items
     const items = [];
     const withTrips = new Set(completed.map(t => t.driver_id));
     const idle = active.filter(d => !withTrips.has(d.id));
@@ -130,8 +125,6 @@
     $('dashboard-message').hidden = items.length > 0;
   }
 
-  // Live updates: reload every 30 seconds while the tab is visible, immediately
-  // when the tab becomes visible again, and on demand. Loads never overlap.
   const REFRESH_MS = 30_000;
   const bar = document.querySelector('.live-bar');
   const button = $('dashboard-refresh');
@@ -145,7 +138,6 @@
     if (!document.hidden) timer = window.setTimeout(refresh, REFRESH_MS);
   }
 
-  // Supabase Realtime: refresh shortly after any relevant row changes.
   let channel, realtime = false, pending = false, debounce;
   function subscribe() {
     if (channel || typeof client?.channel !== 'function') return;

@@ -1,6 +1,5 @@
 (() => {
   'use strict';
-  // Payroll page extras: cash advances, pay rates and printable payslips.
   const ui = window.FleetDataUI;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '—').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,7 +11,6 @@
   const driverName = id => { const d = drivers.find(x => x.id === id); return d ? `${d.first_name} ${d.last_name}` : `Driver #${id}`; };
   const periodLabel = id => { const p = periods.find(x => x.id === id); return p ? `${p.start_date} – ${p.end_date}` : `Period #${id}`; };
 
-  // ---------- Cash advances ----------
   async function loadAdvances() {
     const rows = await ui.allRows(() => client.from('cash_advances').select('*').order('date_given', { ascending: false }).order('id', { ascending: false }));
     const body = $('advance-body');
@@ -66,7 +64,6 @@
     } finally { button.disabled = false; }
   });
 
-  // ---------- Pay rates ----------
   async function loadRates() {
     const rows = await ui.allRows(() => client.from('driver_pay_policies').select('*').order('effective_from', { ascending: false }));
     const today = ui.today();
@@ -96,7 +93,6 @@
       }
       body.append(tr);
     }
-    // Pre-fill the form with the latest rate so a change only needs the new numbers.
     const latest = rows[0];
     if (latest && !$('rate-hourly').value) {
       $('rate-hourly').value = latest.hourly_rate; $('rate-distance').value = latest.distance_rate;
@@ -124,7 +120,6 @@
     } finally { button.disabled = false; }
   });
 
-  // ---------- Payslips ----------
   async function printPayslips() {
     const periodId = Number($('pay-period').value);
     if (!periodId) { ui.message($('payroll-message'), 'Select a saved pay period first, then print payslips.', true); return; }
@@ -152,7 +147,7 @@
         const earnRows = days.map(x => `<tr><td>${esc(x.work_date)}</td><td class="n">${esc(x.total_trips)}</td><td class="n">${esc(num(x.total_distance_km, 1))}</td><td class="n">${esc(num(x.total_hours))}</td><td class="n">${esc(peso(x.total_pay))}</td></tr>`)
           .concat(legacy.map(t => `<tr><td>${esc(t.trip_date)}</td><td class="n">1</td><td class="n">${esc(num(t.distance_km, 1))}</td><td class="n">${esc(num(t.hours))}</td><td class="n">${esc(peso(t.total_pay))}</td></tr>`)).join('');
         return `<article class="slip">
-          <header><div><div class="brand">Max Bonias · Trucking</div><h1>Payslip</h1></div>
+          <header><div><div class="brand">FleetFlow · GoKyzer Trucking</div><h1>Payslip</h1></div>
             <div class="right"><strong>${esc(longDate(period.start_date))} – ${esc(longDate(period.end_date))}</strong><br>Status: ${esc(r.status === 'paid' ? 'Paid' : 'Pending')}${r.paid_at ? ` · ${esc(new Date(r.paid_at).toLocaleDateString('en-PH'))}` : ''}</div></header>
           <div class="who"><div><span>Driver</span><strong>${esc(driverName(r.driver_id))}</strong></div><div><span>Employee ID</span><strong>${esc(d.employee_id)}</strong></div>
             <div><span>Trips</span><strong>${esc(r.total_trips)}</strong></div><div><span>Distance</span><strong>${esc(num(r.total_distance_km, 1))} km</strong></div><div><span>Hours</span><strong>${esc(num(r.total_hours))}</strong></div></div>

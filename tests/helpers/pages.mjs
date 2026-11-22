@@ -2,8 +2,6 @@ import { JSDOM } from 'jsdom';
 import { readFile } from 'node:fs/promises';
 import { staff, staffId } from './database.mjs';
 
-// Only the remote HTTP boundary is replaced. Page code, forms, database queries,
-// RLS and financial RPCs execute for real against the test PostgreSQL database.
 export function clientFor(db) {
   return {
     auth: { getUser: async () => ({ data: { user: { id: staffId } }, error: null }) },

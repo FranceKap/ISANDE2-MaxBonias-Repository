@@ -16,8 +16,6 @@ export async function database(options = {}) {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema public, auth to authenticated, anon;
     grant execute on function auth.uid() to authenticated, anon;
-    -- Supabase grants browser roles table privileges by default; RLS/RPC
-    -- restrictions must still work with these real platform defaults.
     alter default privileges in schema public grant all on tables to authenticated, anon, service_role;
     alter default privileges in schema public grant all on sequences to authenticated, anon, service_role;
   `);

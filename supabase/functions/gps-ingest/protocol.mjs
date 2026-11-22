@@ -1,4 +1,3 @@
-// OsmAnd query/form protocol: https://www.traccar.org/osmand/
 const MAX_BYTES = 16 * 1024;
 const recognized = new Set(['token', 'id', 'deviceid', 'lat', 'lon', 'location', 'timestamp', 'valid', 'speed', 'speedUnit', 'bearing', 'heading', 'altitude', 'accuracy', 'batt']);
 const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
@@ -18,7 +17,6 @@ function number(value, minimum = -Infinity, maximum = Infinity) {
   return parsed;
 }
 
-// Date-only / timezone-less ISO strings are intentionally not locale-parsed.
 function timestamp(value) {
   if (/^\d+$/.test(value)) {
     const epoch = Number(value);
@@ -73,7 +71,6 @@ async function bodyText(request) {
       if (done) break;
       size += value.byteLength;
       if (size > MAX_BYTES) {
-        // Do not await cancellation: an untrusted underlying source can delay it.
         void reader.cancel().catch(() => {});
         throw new ProtocolError(413);
       }
@@ -103,8 +100,6 @@ export async function parseRequest(request) {
   const fields = new Map();
   const url = new URL(request.url);
   parseForm(url.search.slice(1), fields);
-  // The Server URL issued to phones carries the device token as the final path
-  // segment (/gps-ingest/<token>), because some Traccar clients replace the query.
   const pathToken = /\/gps-ingest\/([^/]+)\/?$/.exec(url.pathname);
   if (pathToken) {
     let value;
@@ -138,8 +133,6 @@ export async function parseRequest(request) {
     longitude = lon;
   }
   if (valid && (recorded_at === null || latitude === null || longitude === null)) throw new ProtocolError();
-  // The documented Traccar server units are kn (default), kmh, mps and mph.
-  // Accept their human-readable spellings in explicit speedUnit parameters.
   const units = new Map([['kn', 1.852], ['knot', 1.852], ['knots', 1.852], ['kmh', 1], ['km/h', 1], ['mps', 3.6], ['m/s', 3.6], ['mph', 1.609344]]);
   const speedUnit = one(fields, ['speedUnit'], value => value.toLowerCase());
   if (speedUnit !== null && !units.has(speedUnit)) throw new ProtocolError();

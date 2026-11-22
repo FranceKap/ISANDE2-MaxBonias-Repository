@@ -1,5 +1,3 @@
-/* global supabase */
-
 const isProtectedPage = window.location.pathname.includes("/pages/");
 const loginPath = isProtectedPage ? "../Login.html" : "Login.html";
 const rememberStorageKey = "fleetflow-remember-until";
@@ -36,8 +34,6 @@ async function initialiseSupabase() {
     },
   });
 
-  // Access is decided by an active staff profile in the database (see my_staff()),
-  // which is the same rule row-level security enforces on every table.
   async function loadStaff() {
     const { data, error } = await client.rpc("my_staff");
     if (error) throw new Error(error.message);
@@ -77,8 +73,6 @@ async function initialiseSupabase() {
   return client;
 }
 
-// Show the signed-in staff member and hide admin-only controls for other roles.
-// (Hiding is a convenience; the database rejects non-admin changes regardless.)
 function applyStaffToPage(staff) {
   const roleLabel = { admin: "Admin", manager: "Manager", finance: "Finance" }[staff.role] || staff.role;
   const apply = () => {

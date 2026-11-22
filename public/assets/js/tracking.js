@@ -87,8 +87,6 @@
     metadataReady = true;
   }
 
-  // Never render backend errors verbatim: a failed credential RPC may contain a
-  // token in its transport error. A committed write with failed reads is uncertain.
   class ShownError extends Error {}
   async function mutate(operation, label) {
     if (!admin || busy || !metadataReady) return;
@@ -104,7 +102,6 @@
       }
     } catch (error) {
       if (!committed) clearSecret();
-      // Only delete operations raise ShownError; their messages never contain credentials.
       if (error instanceof ShownError) { ui.message($('gps-admin-message'), error.message, true); return; }
       ui.message($('gps-admin-message'), 'Could not confirm the change. Reload to review the current truck/device state; rotate a phone credential if its URL was not received.', true);
     } finally { busy = false; lockForms(false); }
@@ -124,7 +121,7 @@
     event.preventDefault();
     void mutate(async () => {
       const generation = secretGeneration;
-      gps.serverURL(client.supabaseUrl); // Validate before rotating any credential.
+      gps.serverURL(client.supabaseUrl);
       const device = { identifier: $('device-identifier').value.trim(), label: $('device-label').value.trim(),
         truck_id: id($('device-truck').value), driver_id: $('device-driver').value ? id($('device-driver').value) : null };
       if ($('device-id').value) device.device_id = id($('device-id').value);

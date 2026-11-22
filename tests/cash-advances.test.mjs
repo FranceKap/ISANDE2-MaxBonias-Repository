@@ -2,9 +2,8 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { database, staff, save, staffId, outsiderId } from './helpers/database.mjs';
 
-// The test database's "today" is fixed at 2026-11-20 (see helpers/database.mjs).
 let db;
-before(async () => { db = await database(); }); // includes the cash advance migration
+before(async () => { db = await database(); });
 after(async () => { await db?.close(); });
 
 const call = (sql, values = [], user = staffId) => staff(db, sql, values, user);
@@ -14,7 +13,7 @@ const record = async () => (await call('select * from public.payroll_records whe
 const advances = async () => (await call('select id, amount, payroll_period_id from public.cash_advances order by id')).rows;
 
 test('advances are deducted oldest first within pay, carried over when they do not fit, and never double counted', async () => {
-  await save(db, { driver_id: 1, trip_date: '2026-11-10', hours: 9 }); // 9 local hours = PHP 872.97
+  await save(db, { driver_id: 1, trip_date: '2026-11-10', hours: 9 });
   const small = await advance({ driver_id: 1, amount: 500, date_given: '2026-11-12', notes: 'Fuel' });
   const large = await advance({ driver_id: 1, amount: 2000, date_given: '2026-11-13' });
   const period = await generate();
@@ -26,11 +25,10 @@ test('advances are deducted oldest first within pay, carried over when they do n
   assert.equal(rows.find(a => a.id === small).payroll_period_id, period);
   assert.equal(rows.find(a => a.id === large).payroll_period_id, null);
 
-  await generate(); // regenerate: same result, no double deduction
+  await generate();
   row = await record();
   assert.equal(Number(row.deductions), 500);
 
-  // A paid period is locked; the outstanding advance stays for the next period.
   await call('select public.pay_driver_payroll($1,$2::uuid,$3::numeric)', [row.id, row.payment_version, row.net_pay]);
   rows = await advances();
   assert.equal(rows.find(a => a.id === large).payroll_period_id, null);

@@ -1,11 +1,3 @@
--- FleetFlow — trip-based payroll tracking
--- Migration 0001: schema, views, RLS, policies.
--- Target: Supabase project zthgjppxrhpcxwfxkwcf, schema public.
--- Idempotent: safe to re-run.
-
--- ---------------------------------------------------------------------------
--- 1. profiles — one row per Supabase Auth user (no email/password here)
--- ---------------------------------------------------------------------------
 create table if not exists public.profiles (
   id          uuid primary key default gen_random_uuid()
                   references auth.users (id) on delete cascade,
@@ -15,9 +7,6 @@ create table if not exists public.profiles (
   created_at  timestamptz not null default now()
 );
 
--- ---------------------------------------------------------------------------
--- 2. drivers
--- ---------------------------------------------------------------------------
 create table if not exists public.drivers (
   id                 bigint generated always as identity primary key,
   employee_id        text not null unique,
@@ -38,9 +27,6 @@ create table if not exists public.drivers (
   )
 );
 
--- ---------------------------------------------------------------------------
--- 3. pay_rates — distance (PHP/km) or hours (PHP/hour)
--- ---------------------------------------------------------------------------
 create table if not exists public.pay_rates (
   id             bigint generated always as identity primary key,
   pay_basis      text not null check (pay_basis in ('distance', 'hours')),
@@ -50,9 +36,6 @@ create table if not exists public.pay_rates (
 create index if not exists pay_rates_basis_from_idx
   on public.pay_rates (pay_basis, effective_from desc);
 
--- ---------------------------------------------------------------------------
--- 4. payroll_periods
--- ---------------------------------------------------------------------------
 create table if not exists public.payroll_periods (
   id          bigint generated always as identity primary key,
   start_date  date not null,
@@ -64,9 +47,6 @@ create table if not exists public.payroll_periods (
   constraint payroll_periods_range_key unique (start_date, end_date)
 );
 
--- ---------------------------------------------------------------------------
--- 5. trips — rate is copied at logging time
--- ---------------------------------------------------------------------------
 create table if not exists public.trips (
   id           bigint generated always as identity primary key,
   driver_id    bigint not null references public.drivers (id) on delete restrict,
@@ -87,9 +67,6 @@ create index if not exists trips_driver_date_idx on public.trips (driver_id, tri
 create index if not exists trips_status_idx      on public.trips (status);
 create index if not exists trips_created_by_idx  on public.trips (created_by);
 
--- ---------------------------------------------------------------------------
--- 6. cash_advances
--- ---------------------------------------------------------------------------
 create table if not exists public.cash_advances (
   id                 bigint generated always as identity primary key,
   driver_id          bigint not null references public.drivers (id) on delete cascade,
@@ -101,9 +78,6 @@ create table if not exists public.cash_advances (
 create index if not exists cash_advances_driver_idx on public.cash_advances (driver_id);
 create index if not exists cash_advances_period_idx on public.cash_advances (payroll_period_id);
 
--- ---------------------------------------------------------------------------
--- 7. payroll_records — one per (period, driver)
--- ---------------------------------------------------------------------------
 create table if not exists public.payroll_records (
   id                 bigint generated always as identity primary key,
   payroll_period_id  bigint not null references public.payroll_periods (id) on delete cascade,
@@ -128,9 +102,6 @@ create index if not exists payroll_records_driver_idx on public.payroll_records 
 create index if not exists payroll_records_status_idx on public.payroll_records (status);
 create index if not exists payroll_records_paid_by_idx on public.payroll_records (paid_by);
 
--- ---------------------------------------------------------------------------
--- 8. payroll_adjustments
--- ---------------------------------------------------------------------------
 create table if not exists public.payroll_adjustments (
   id                 bigint generated always as identity primary key,
   payroll_record_id  bigint not null references public.payroll_records (id) on delete cascade,
@@ -142,10 +113,6 @@ create table if not exists public.payroll_adjustments (
 create index if not exists payroll_adjustments_record_idx
   on public.payroll_adjustments (payroll_record_id);
 
--- ---------------------------------------------------------------------------
--- Computed views (no stored age / totals / availability)
--- ---------------------------------------------------------------------------
--- NB: security_invoker is applied below, guarded, because it needs PG 15+.
 create or replace view public.driver_summary as
 select
   d.id,
@@ -188,7 +155,6 @@ select
 from public.payroll_records pr
 group by pr.payroll_period_id;
 
--- Make both views obey the caller's RLS (requires PG 15+).
 do $$
 begin
   if current_setting('server_version_num')::int >= 150000 then
@@ -202,9 +168,6 @@ end $$;
 grant select on public.driver_summary, public.payroll_summary to authenticated;
 revoke all   on public.driver_summary, public.payroll_summary from anon;
 
--- ---------------------------------------------------------------------------
--- Security: helpers + RLS
--- ---------------------------------------------------------------------------
 create or replace function public.is_staff()
 returns boolean
 language sql

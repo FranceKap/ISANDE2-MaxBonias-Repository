@@ -79,7 +79,6 @@
     return `<span class="badge ${className}">${escapeHtml(label)}</span>`;
   }
 
-  // --- Driver roster (Supabase-backed, refreshed on demand) ---
   let rosterClient = null;
   let drivers = [];
   let tripsByDriver = new Map();
@@ -247,7 +246,6 @@
     wireProfileActions(client, driver);
   }
 
-  // --- Edit / delete from the profile page ---
   let profileActionsWired = false;
   function wireProfileActions(client, driver) {
     const edit = document.querySelector('#driver-edit');

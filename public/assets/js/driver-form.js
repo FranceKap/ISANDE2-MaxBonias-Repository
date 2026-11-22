@@ -1,8 +1,5 @@
 (() => {
   'use strict';
-  // Shared add/edit driver dialog. Saves through the validated save_driver RPC.
-  // Usage: window.DriverForm.open(client, driverOrNull).then(savedId => ...)
-  // The promise resolves with the saved id, or null if the dialog was cancelled.
   const fields = [
     ['employee_id', 'Employee ID', 'text', { required: true, placeholder: 'EMP-5500', maxlength: 30 }],
     ['first_name', 'First name', 'text', { required: true, maxlength: 60 }],

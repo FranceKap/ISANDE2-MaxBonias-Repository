@@ -20,8 +20,6 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 async function settle() { for (let i = 0; i < 8; i++) await tick(); }
 async function source(path) { try { return await readFile(new URL(path, root), 'utf8'); } catch (error) { if (error.code === 'ENOENT') return ''; throw error; } }
 
-// Supabase is the external service boundary; FleetDataUI, DOM, event handlers,
-// freshness, URL creation, pagination and polling all execute production code.
 async function page(t, options = {}) {
   const name = options.dashboard ? 'dashboard' : 'tracking';
   const dom = new JSDOM(await source(`public/pages/${name}.html`), { url: `http://localhost/pages/${name}.html`, runScripts: 'outside-only', pretendToBeVisual: true });
@@ -36,8 +34,6 @@ async function page(t, options = {}) {
   window.setTimeout = (fn, delay) => { timeouts.set(++timerId, { fn, delay }); return timerId; };
   window.clearTimeout = id => timeouts.delete(id);
   if (options.leaflet) {
-    // Supply the browser SVG capability missing from jsdom, then run the actual
-    // vendored Leaflet build rather than replacing the map implementation.
     window.SVGSVGElement.prototype.createSVGRect = () => ({});
     window.eval(await source('public/assets/vendor/leaflet/leaflet.js'));
   }

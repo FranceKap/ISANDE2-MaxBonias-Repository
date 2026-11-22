@@ -24,7 +24,7 @@ const log = async () => (await call(`select actor, actor_name, table_name, recor
 test('trip changes are logged with the staff member and only the changed fields', async () => {
   const id = await save(db, { hours: 5 });
   await save(db, { id, hours: 6 });
-  await save(db, { id, hours: 6 }); // no change, no entry
+  await save(db, { id, hours: 6 });
   const rows = await log();
   assert.equal(rows.length, 2);
   assert.equal(rows[0].action, 'insert');

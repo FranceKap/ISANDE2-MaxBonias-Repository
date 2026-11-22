@@ -1,7 +1,3 @@
--- Multi-user staff access. Access is decided by an active staff profile, not by
--- a single allowed email. Admins grant, change and revoke access in the app.
--- Revoking deactivates the profile (never deletes it), so trips and payments
--- keep their "created by" / "paid by" attribution.
 begin;
 
 alter table public.profiles add column if not exists active boolean not null default true;
@@ -18,7 +14,6 @@ language sql stable security definer set search_path = '' as $$
     where p.id = auth.uid() and p.active and p.role = 'admin');
 $$;
 
--- The signed-in user's own staff identity, or null when they have no active access.
 create or replace function public.my_staff() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('id', p.id, 'username', p.username, 'role', p.role)

@@ -42,7 +42,46 @@ input {
 
 .brand-panel {
   min-height: 100vh;
+  display: grid;
+  padding: 40px clamp(28px, 5vw, 72px);
+  place-items: center;
+  color: var(--white);
   background: linear-gradient(150deg, #1169c6 0%, #0c56ae 60%, #09448f 100%);
+}
+
+.brand-block {
+  max-width: 360px;
+  text-align: center;
+}
+
+.brand-mark {
+  display: inline-grid;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 18px;
+  place-items: center;
+  border-radius: 18px;
+  color: var(--blue-700);
+  background: var(--white);
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.brand-name {
+  margin: 0;
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: clamp(2.4rem, 4.4vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.brand-tagline {
+  margin: 14px 0 0;
+  color: #d3e8ff;
+  font-size: 1.02rem;
+  line-height: 1.5;
 }
 
 .eyebrow {
@@ -345,6 +384,13 @@ input::placeholder {
 
   .brand-panel {
     min-height: 240px;
+  }
+
+  .brand-mark {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 12px;
+    font-size: 1.6rem;
   }
 
   .signin-area {

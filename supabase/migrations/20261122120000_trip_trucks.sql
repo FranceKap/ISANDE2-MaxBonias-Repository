@@ -1,9 +1,3 @@
--- Link trips to trucks and compare logged distance with GPS distance.
--- * trips.truck_id is optional metadata. It never changes pay, so it is left
---   out of the payroll fingerprint and pending payroll does not go stale.
--- * truck_daily_gps sums the distance between consecutive GPS fixes per truck
---   per Philippine calendar day (fixes with accuracy worse than 100 m are skipped).
--- * A truck used on trips cannot be deleted.
 begin;
 
 alter table public.trips add column if not exists truck_id bigint references public.trucks(id) on delete restrict;

@@ -592,7 +592,6 @@ button {
     height: 18px;
 }
 
-/* Profile Card */
 .profile-card {
     background: var(--white);
     border: 1px solid var(--line);
@@ -661,7 +660,6 @@ button {
     color: var(--text);
 }
 
-/* Stat Cards */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -705,7 +703,6 @@ button {
     color: #138048;
 }
 
-/* --- Modern ERP Data Cards & Tables --- */
 .page-header {
     display: flex;
     justify-content: space-between;
@@ -824,7 +821,6 @@ button {
     color: #138048;
 }
 
-/* --- Payroll Page Components --- */
 .stats-grid.payroll-stats {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
@@ -994,7 +990,6 @@ button {
     }
 }
 
-/* --- Dashboard Page Components --- */
 .dashboard-stats {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
@@ -1059,7 +1054,6 @@ button {
     font-weight: 500;
 }
 
-/* Attention panel */
 .attention-card {
     overflow: visible;
 }
@@ -1139,7 +1133,6 @@ button {
     text-decoration: underline;
 }
 
-/* Live tracker */
 .tracker-card {
     display: flex;
     flex-direction: column;
@@ -1243,7 +1236,6 @@ button {
     }
 }
 
-/* --- Inline Editing Styles --- */
 .editing td:not(:last-child) {
     background-color: var(--white);
     border: 1px dashed var(--blue-600);
@@ -1273,7 +1265,6 @@ button {
     border-color: #138048;
 }
 
-/* Saved trips and payroll */
 .entry-card { padding: 24px; margin-bottom: 24px; }
 .entry-card h2, .daily-pay-card h2 { margin: 0; font-size: 1.1rem; }
 .entry-fields { border: 0; padding: 0; margin: 20px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
@@ -1294,7 +1285,6 @@ button:disabled { cursor: wait; }
 @media (max-width: 1100px) { .entry-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 580px) { .entry-fields { grid-template-columns: 1fr; } .period-entry { align-items: stretch; flex-direction: column; } }
 
-/* --- Driver Roster --- */
 .roster-table tr[data-driver-id] {
     cursor: pointer;
 }
@@ -1362,14 +1352,12 @@ button:disabled { cursor: wait; }
     gap: 6px;
 }
 
-/* Reports page */
 .report-range { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 8px 0 4px; }
 .report-range label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; font-weight: 600; color: #475569; }
 .report-range input { padding: 8px 10px; border: 1px solid #d6dde8; border-radius: 8px; font: inherit; }
 .workspace > .data-card + .data-card { margin-top: 20px; }
 .workspace > .data-card > .panel-title { margin: 0; padding: 18px 20px 12px; }
 
-/* Dashboard live-update bar */
 .live-bar { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-size: .8rem; color: #5b6b80; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #178866; box-shadow: 0 0 0 3px #d8f2e7; }
 .live-bar.is-error .live-dot { background: #c0392b; box-shadow: 0 0 0 3px #fbe1de; }
@@ -1379,7 +1367,6 @@ button:disabled { cursor: wait; }
 .btn-primary-report:hover { background: #154f97; }
 .btn-primary-report:disabled { opacity: .6; cursor: progress; }
 
-/* Add / edit record dialog */
 .record-dialog { border: 0; border-radius: 14px; padding: 26px 28px; width: min(640px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(15, 42, 74, .25); }
 .record-dialog::backdrop { background: rgba(15, 30, 50, .45); }
 .record-dialog h2 { margin: 0 0 16px; font-size: 1.2rem; }
@@ -1395,7 +1382,6 @@ button:disabled { cursor: wait; }
 @media (max-width: 640px) { .record-grid { grid-template-columns: 1fr; } .profile-actions { margin-left: 0; } }
 .toolbar-split #driver-add { margin-left: auto; }
 
-/* Staff page */
 .staff-grant { padding-bottom: 18px; }
 .staff-help { padding: 0 20px; margin: -6px 0 12px; }
 .staff-form { padding: 0 20px; grid-template-columns: 1.3fr 1fr 1.3fr; align-items: end; }
@@ -1404,7 +1390,6 @@ button:disabled { cursor: wait; }
 .badge.neutral { background: #eef2f6; color: #475569; }
 @media (max-width: 760px) { .staff-form { grid-template-columns: 1fr; } }
 
-/* Payroll: advances & rates */
 .card-help { padding: 0 20px; margin: -6px 0 12px; }
 .inline-form { padding: 0 20px 8px; grid-template-columns: repeat(4, 1fr); align-items: end; }
 .inline-form .record-actions { grid-column: 1 / -1; margin: 0; }
@@ -1412,7 +1397,6 @@ button:disabled { cursor: wait; }
 @media (max-width: 900px) { .inline-form, .rate-form { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .inline-form, .rate-form { grid-template-columns: 1fr; } }
 
-/* Trip log filters and paging */
 .trip-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
 .trip-filters .search-input { flex: 1 1 240px; }
 .trip-filters label { display: flex; flex-direction: column; font-size: 12px; color: #526986; gap: 3px; }
@@ -1421,10 +1405,8 @@ button:disabled { cursor: wait; }
 .pager > div { display: flex; align-items: center; gap: 10px; }
 .pager button:disabled { opacity: .45; cursor: not-allowed; }
 
-/* Audit log */
 .audit-details { font-size: 12.5px; color: #334a63; max-width: 520px; word-break: break-word; }
 .audit-details div + div { margin-top: 2px; }
 
-/* Let form fields shrink on narrow screens (long option text must not widen the grid). */
 .record-grid > *, .inline-form > *, .rate-form > *, .trip-filters > * { min-width: 0; }
 .record-grid input, .record-grid select, .inline-form input, .inline-form select, .rate-form input, .rate-form select { width: 100%; box-sizing: border-box; min-width: 0; }

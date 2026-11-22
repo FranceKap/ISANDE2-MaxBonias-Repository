@@ -1,9 +1,3 @@
--- Audit log and live dashboard updates.
--- * Every insert, update and delete on business tables is recorded with who
---   made it and which fields changed. Only admins can read the log, and nobody
---   can change or delete it from the app.
--- * Business tables are added to the supabase_realtime publication so the
---   dashboard refreshes as soon as data changes (row-level security still applies).
 begin;
 
 create table if not exists public.audit_log (
@@ -60,7 +54,6 @@ begin
   end loop;
 end $$;
 
--- Realtime (only where the Supabase publication exists).
 do $$
 declare t text;
 begin

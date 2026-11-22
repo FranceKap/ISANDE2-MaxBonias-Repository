@@ -1,7 +1,5 @@
 (() => {
   'use strict';
-  // Staff access management (admin only). All checks are enforced by the
-  // list_staff / grant_staff_access / revoke_staff_access database functions.
   const ui = window.FleetDataUI;
   const $ = id => document.getElementById(id);
   const roles = { admin: 'Admin', manager: 'Manager', finance: 'Finance' };

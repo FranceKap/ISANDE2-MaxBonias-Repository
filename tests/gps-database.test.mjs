@@ -147,8 +147,6 @@ test('expired buffered fixes are acknowledged without storage', async () => {
   assert.equal(await count(), 0);
 });
 
-// The rate limit counts per clock minute. Start throttling tests well away from a
-// minute boundary so the counter cannot reset partway through a test.
 async function awayFromMinuteEdge() {
   const second = new Date().getSeconds() + new Date().getMilliseconds() / 1000;
   if (second > 45) await new Promise(resolve => setTimeout(resolve, (60.2 - second) * 1000));

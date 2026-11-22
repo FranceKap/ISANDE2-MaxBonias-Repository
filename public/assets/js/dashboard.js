@@ -46,7 +46,6 @@ function setDesktopSidebar(collapsed) {
   try {
     localStorage.setItem("sidebar-collapsed", String(collapsed));
   } catch {
-    // The dashboard still works if browser storage is unavailable.
   }
 }
 
@@ -65,7 +64,6 @@ window.setInterval(updatePhilippineTime, 1000);
 try {
   if (localStorage.getItem("sidebar-collapsed") === "true") setDesktopSidebar(true);
 } catch {
-  // Browser storage can be unavailable when opening a local file directly.
 }
 desktopToggle?.addEventListener("click", () => setDesktopSidebar(!layout.classList.contains("sidebar-collapsed")));
 mobileMenu?.addEventListener("click", () => setMobileSidebar(!sidebar.classList.contains("mobile-open")));

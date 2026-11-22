@@ -1,5 +1,3 @@
--- Ordinary-workday driver pay. Forward-only: legacy trips/payroll are preserved.
--- Requires PostgreSQL 15+ (Supabase) for security-invoker views.
 begin;
 
 alter table public.pay_rates alter column rate type numeric(12,5);
@@ -9,8 +7,6 @@ alter table public.trips add column if not exists destination_area text
 alter table public.trips add column if not exists entry_key uuid unique;
 alter table public.payroll_records add column if not exists source_fingerprint text;
 alter table public.payroll_records add column if not exists payment_version uuid not null default gen_random_uuid();
--- Rows already present at migration time keep their historical calculation mode,
--- regardless of their dates. Only newly generated runs use the new daily policy.
 alter table public.payroll_periods add column if not exists calculation_mode text not null default 'legacy'
   check (calculation_mode in ('legacy', 'daily_v1'));
 alter table public.payroll_periods alter column calculation_mode set default 'daily_v1';
@@ -51,13 +47,10 @@ drop policy if exists staff_select on public.driver_workdays;
 create policy staff_select on public.driver_workdays for select to authenticated
   using (public.is_staff());
 
--- Mutations go through checked transactional functions. RLS alone cannot protect
--- calculated columns from otherwise authorized staff updates.
 revoke insert, update, delete, truncate, references, trigger on
   public.trips, public.payroll_records, public.payroll_periods, public.pay_rates,
   public.driver_pay_policies, public.driver_workdays, public.payroll_adjustments,
   public.cash_advances from authenticated, anon;
--- Prevent FK cascades/SET NULL actions from destroying paid history or attribution.
 revoke delete on public.drivers from authenticated, anon;
 revoke insert, update, delete on public.profiles from authenticated, anon;
 grant select on public.drivers, public.profiles, public.trips, public.payroll_records,
@@ -98,7 +91,6 @@ from shares s;
 revoke all on public.driver_daily_pay from public, anon;
 grant select on public.driver_daily_pay to authenticated;
 
--- Internal functions are deliberately not executable through the Data API.
 create or replace function public.driver_pay_today() returns date
 language sql stable set search_path = '' as $$
   select (statement_timestamp() at time zone 'Asia/Manila')::date;
@@ -161,8 +153,6 @@ declare
   v_entry_key uuid := nullif(p_trip->>'entry_key', '')::uuid;
 begin
   perform public.driver_pay_assert_staff();
-  -- One lock serializes financial mutations for this single-admin application.
-  -- Save, generation and payment all take it before reading financial state.
   perform pg_advisory_xact_lock(814211, 1);
   if v_id is null and v_entry_key is not null then
     select * into v_old from public.trips where entry_key = v_entry_key;
@@ -324,7 +314,6 @@ begin
   end if;
   select * into v_period from public.payroll_periods where id = v_record.payroll_period_id;
   if v_period.end_date > public.driver_pay_today() then raise exception 'A future-ended period cannot be settled yet.'; end if;
-  -- Legacy pending records are paid as saved; never silently recompute history.
   if v_period.calculation_mode = 'daily_v1' and v_period.start_date >= '2026-11-10'::date and (exists (
     select 1 from public.payroll_records pr where pr.payroll_period_id = v_period.id
       and pr.status = 'pending' and (pr.source_fingerprint is null
@@ -343,8 +332,6 @@ begin
     raise exception 'Negative net pay must be resolved for every driver before payment.';
   end if;
   update public.payroll_records set status = 'paid', paid_at = now(), paid_by = auth.uid() where id = p_record_id;
-  -- Lock the entire period after the first payment, so remaining records cannot
-  -- be regenerated and paid amounts never drift from the completed pay run.
   update public.payroll_periods set status = case when exists (
     select 1 from public.payroll_records where payroll_period_id = v_period.id and status = 'pending'
   ) then 'finalized' else 'paid' end where id = v_period.id;

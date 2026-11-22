@@ -1,9 +1,3 @@
--- Cash advances and pay-rate management.
--- * Staff record cash advances; an advance not yet deducted can be removed.
--- * Payroll generation deducts each driver's outstanding advances (oldest first)
---   as far as that period's pay allows; the rest carries over to a later period.
---   Net pay never goes negative because of an advance.
--- * Admins add future-dated pay policies; past policies are never changed.
 begin;
 
 create or replace function public.record_cash_advance(p_advance jsonb) returns bigint
@@ -101,7 +95,6 @@ begin
   delete from public.driver_pay_policies where id = p_id;
 end $$;
 
--- Payroll generation, unchanged except for automatic cash-advance deductions.
 create or replace function public.generate_driver_payroll(p_start date, p_end date) returns bigint
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -150,9 +143,6 @@ begin
       where payroll_period_id = v_period.id and driver_id = v_driver;
     v_allowance := coalesce(v_allowance, 0); v_deductions := coalesce(v_deductions, 0);
 
-    -- Separate manually entered deductions from advances applied by a previous run,
-    -- release those advances, then re-apply outstanding advances oldest first while
-    -- they fit within this period's pay. Unapplied advances carry over.
     v_manual := greatest(v_deductions - coalesce((select sum(amount) from public.cash_advances
       where payroll_period_id = v_period.id and driver_id = v_driver), 0), 0);
     update public.cash_advances set payroll_period_id = null

@@ -1,7 +1,5 @@
 (() => {
   'use strict';
-  // Reports: driver performance over a date range (from completed trips and the
-  // driver_daily_pay view) and the saved payroll history (payroll_summary view).
   const ui = window.FleetDataUI;
   const $ = id => document.getElementById(id);
   const num = (value, digits = 1) => Number(value || 0).toLocaleString('en-PH', { maximumFractionDigits: digits });
@@ -31,7 +29,6 @@
     for (const t of trips) {
       const row = byDriver.get(t.driver_id); if (!row) continue;
       row.trips++; row.km += Number(t.distance_km || 0); row.hours += Number(t.hours || 0); row.days.add(t.trip_date);
-      // Legacy trips (no destination area) are not in driver_daily_pay; use their saved trip pay.
       if (!t.destination_area) row.pay += Number(t.total_pay || 0);
     }
     for (const d of daily) { const row = byDriver.get(d.driver_id); if (row) row.pay += Number(d.total_pay || 0); }

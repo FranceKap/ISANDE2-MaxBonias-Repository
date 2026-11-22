@@ -12,8 +12,6 @@ export function createHandler({ ingest }) {
     if (request.method !== 'GET' && request.method !== 'POST') return reply(405, { error: 'Method not allowed' }, { allow: 'GET, POST' });
     try {
       const { identifier, token, fix } = await parseRequest(request);
-      // Authentication, throttling, replay boundaries and ordering are atomic in SQL,
-      // including uploads with valid=false. Never acknowledge them locally.
       const result = await ingest(identifier, token, fix);
       switch (result?.status) {
         case 'saved': case 'duplicate': case 'ignored': return reply(200, { status: result.status });
@@ -25,7 +23,6 @@ export function createHandler({ ingest }) {
         default: return reply(503, { error: 'Service unavailable' });
       }
     } catch (error) {
-      // Error objects may contain credentials/coordinates; do not log or echo them.
       if (error instanceof ProtocolError) {
         const messages = { 400: 'Invalid request', 401: 'Unauthorized', 413: 'Request too large', 415: 'Unsupported media type' };
         return reply(error.status, { error: messages[error.status] || 'Invalid request' });

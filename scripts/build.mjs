@@ -1,13 +1,3 @@
-// Builds a static copy of the site in dist/ for any static host
-// (Netlify, Vercel, Cloudflare Pages, GitHub Pages, an S3 bucket, ...).
-//
-// The browser reads its Supabase settings from /api/supabase-config. The dev
-// server answers that from .env; for static hosting this script writes the
-// same JSON to dist/api/supabase-config. Only the project URL and the
-// publishable (browser) key are written; both are public by design.
-//
-// Values come from environment variables first, then .env:
-//   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY (or SUPABASE_ANON_KEY)
 import { cp, mkdir, readFile, rm, writeFile, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,7 +38,6 @@ await cp(path.join(root, 'public'), out, { recursive: true });
 await copyFile(path.join(out, 'Login.html'), path.join(out, 'index.html'));
 await mkdir(path.join(out, 'api'), { recursive: true });
 await writeFile(path.join(out, 'api', 'supabase-config'), JSON.stringify({ url, key }));
-// Hosting hints: serve the config as JSON without caching, and add basic security headers.
 await writeFile(path.join(out, '_headers'), `/api/supabase-config
   Content-Type: application/json; charset=utf-8
   Cache-Control: no-store

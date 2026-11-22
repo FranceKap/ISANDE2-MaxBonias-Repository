@@ -1,6 +1,5 @@
 import { createHandler } from './handler.mjs';
 
-// Runtime secrets stay inside the function. Phones only send device credentials.
 async function ingest(identifier: string, token: string, fix: Record<string, unknown>) {
   const projectUrl = Deno.env.get('SUPABASE_URL');
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -14,7 +13,6 @@ async function ingest(identifier: string, token: string, fix: Record<string, unk
   if (!response.ok) {
     const failure = await response.json().catch(() => null);
     const error = new Error('Backend unavailable') as Error & { code?: string };
-    // Discard PostgREST message/details/hint, which may include sensitive inputs.
     if (typeof failure?.code === 'string' && /^22[A-Z0-9]{3}$/.test(failure.code)) error.code = failure.code;
     throw error;
   }

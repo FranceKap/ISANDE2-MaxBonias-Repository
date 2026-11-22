@@ -1,4 +1,3 @@
--- Traccar GPS. Location ingestion is independent of payroll.
 begin;
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
@@ -214,8 +213,6 @@ begin
       minute_start=excluded.minute_start returning requests into v_count;
   if v_count>120 then return jsonb_build_object('status','rate_limited','retry_after',greatest(1,ceil(extract(epoch from (v_minute+interval '1 minute'-v_now))))); end if;
   if p_fix->>'valid'='false' then return jsonb_build_object('status','ignored'); end if;
-  -- Input errors return a status, rather than raising out of the transaction:
-  -- rejecting a fix must not roll back the rate-limit attempt just recorded.
   begin
   if jsonb_typeof(p_fix) is distinct from 'object' then return jsonb_build_object('status','invalid'); end if;
   v_time := (p_fix->>'recorded_at')::timestamptz;

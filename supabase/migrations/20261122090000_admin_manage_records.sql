@@ -1,10 +1,5 @@
--- Admin management: add/edit drivers, and delete drivers, trucks and phones.
--- Logs and records are never deleted here: trips, payroll, cash advances,
--- workday pay snapshots, GPS assignments and positions stay intact. An item
--- that has any of that history cannot be deleted; deactivate it instead.
 begin;
 
--- Validated create/update for drivers (staff). Returns the driver id.
 create or replace function public.save_driver(p_driver jsonb) returns bigint
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -71,7 +66,6 @@ begin
   return v_id;
 end $$;
 
--- Delete a driver that has no history (admin).
 create or replace function public.delete_driver(p_id bigint) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -93,7 +87,6 @@ begin
   delete from public.drivers where id = p_id;
 end $$;
 
--- Delete a truck that has never had a phone or location history (admin).
 create or replace function public.gps_delete_truck(p_id bigint) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -110,8 +103,6 @@ begin
   delete from public.trucks where id = p_id;
 end $$;
 
--- Delete a phone that has never reported a location (admin).
--- Its setup-only assignments, credential and rate-limit rows are removed with it.
 create or replace function public.gps_delete_device(p_id bigint) returns void
 language plpgsql security definer set search_path = '' as $$
 begin

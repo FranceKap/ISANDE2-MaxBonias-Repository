@@ -1,8 +1,5 @@
 (() => {
   'use strict';
-  // "Generate full report": gathers every operational dataset for the chosen date
-  // range and opens a self-contained, printable report in a new tab.
-  // All values are HTML-escaped; nothing from the database is inserted as markup.
   const ui = window.FleetDataUI;
   const $ = id => document.getElementById(id);
   const LICENSE_WARNING_DAYS = 30;
@@ -56,7 +53,6 @@
     const name = new Map(drivers.map(d => [d.id, `${d.first_name} ${d.last_name}`]));
     const driverName = id => name.get(id) || `Driver #${id}`;
     const completed = trips.filter(t => t.status === 'completed');
-    // Legacy trips (no destination area) are not in driver_daily_pay; use their saved trip pay.
     const legacy = completed.filter(t => !t.destination_area);
     const legacyPay = sum(legacy, 'total_pay');
     const earnings = sum(daily, 'total_pay') + legacyPay;
@@ -64,7 +60,6 @@
     const workdays = new Set(completed.map(t => `${t.driver_id}|${t.trip_date}`)).size;
     const activeDrivers = new Set(completed.map(t => t.driver_id)).size;
 
-    // Driver performance
     const perf = new Map();
     for (const t of completed) {
       const p = perf.get(t.driver_id) || { trips: 0, km: 0, hours: 0, days: new Set(), pay: 0, outside: 0 };
@@ -79,11 +74,9 @@
       num(p.days.size ? p.hours / p.days.size : 0, 2), peso(p.pay), peso(p.days.size ? p.pay / p.days.size : 0),
     ]);
 
-    // Daily pay breakdown
     const dailyRows = daily.map(d => [d.work_date, driverName(d.driver_id), d.total_trips, num(d.total_distance_km), num(d.total_hours, 2),
       peso(d.regular_pay), peso(d.overtime_pay), peso(d.distance_pay), peso(d.guarantee_top_up), peso(d.total_pay)]);
 
-    // Trip log + breakdowns
     const statusCounts = {};
     for (const t of trips) statusCounts[t.status] = (statusCounts[t.status] || 0) + 1;
     const routes = new Map();
@@ -102,7 +95,6 @@
       t.destination_area === 'outside_metro' ? 'Outside Metro' : t.destination_area === 'metro_manila' ? 'Metro Manila' : '—',
       num(t.distance_km), num(t.hours, 2), title(t.status)]);
 
-    // Payroll
     const periodLabel = new Map(periods.map(p => [p.id, `${p.start_date} – ${p.end_date}`]));
     const periodRows = periods.map(p => {
       const rs = records.filter(r => r.payroll_period_id === p.id);
@@ -117,7 +109,6 @@
     const advanceRows = advances.map(a => [a.date_given, driverName(a.driver_id), peso(a.amount),
       a.payroll_period_id ? (periodLabel.get(a.payroll_period_id) || `Period #${a.payroll_period_id}`) : 'Not yet deducted', a.notes || '—']);
 
-    // Roster & compliance
     const soon = addDays(today, LICENSE_WARNING_DAYS);
     const licence = d => !d.license_expiry ? 'No expiry on file' : d.license_expiry < today ? 'EXPIRED'
       : d.license_expiry <= soon ? `Expires within ${LICENSE_WARNING_DAYS} days` : 'Valid';
@@ -127,7 +118,6 @@
     const idle = drivers.filter(d => d.employment_status === 'active' && !perf.has(d.id));
     const longDays = daily.filter(d => Number(d.total_hours) > 16);
 
-    // Fleet
     const gpsStatus = row => window.FleetGPS ? window.FleetGPS.status(row) : (row.tracking_status || '—');
     const fleetRows = (gps || []).map(r => [`${r.plate_number} · ${r.name}`, r.driver_name || '—',
       r.identifier ? `${r.identifier}${r.device_label ? ` · ${r.device_label}` : ''}` : 'No phone',
@@ -149,7 +139,7 @@
 
     const section = (n, heading, body) => `<section><h2><span>${n}</span>${esc(heading)}</h2>${body}</section>`;
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Max Bonias Operations Report ${esc(start)} to ${esc(end)}</title>
+<title>FleetFlow Operations Report ${esc(start)} to ${esc(end)}</title>
 <style>
   *{box-sizing:border-box} body{font:13px/1.5 "Segoe UI",system-ui,sans-serif;color:#1c2a3a;margin:0;background:#eef2f7}
   .page{max-width:1100px;margin:24px auto;background:#fff;padding:48px 56px;box-shadow:0 2px 16px rgba(20,40,70,.08)}
@@ -176,7 +166,7 @@
 </style></head><body>
 <div class="actions"><button type="button" onclick="window.print()">Print / Save as PDF</button><span>Use your browser's print dialog and choose "Save as PDF" to keep a copy.</span></div>
 <div class="page">
-<header><div class="brand">Max Bonias · Trucking Operations</div><h1>Operations Report</h1>
+<header><div class="brand">FleetFlow · GoKyzer Trucking</div><h1>Operations Report</h1>
 <div class="meta">${esc(longDate(start))} – ${esc(longDate(end))} · Generated ${esc(stamp(new Date().toISOString()))} (Philippine time)</div></header>
 
 ${section(1, 'Executive summary', `<div class="kpis">
@@ -224,7 +214,6 @@ Payroll figures are as saved and are not recalculated. Figures reflect the datab
     const button = $('report-full');
     const start = $('report-start').value, end = $('report-end').value;
     if (!start || !end || start > end) { ui.message($('report-message'), 'Choose a start date on or before the end date.', true); return; }
-    // Open the tab synchronously so popup blockers allow it, then fill it in.
     const tab = window.open('', '_blank');
     if (!tab) { ui.message($('report-message'), 'Your browser blocked the report tab. Allow pop-ups for this site and try again.', true); return; }
     tab.document.write('<!doctype html><title>Preparing report…</title><p style="font:15px system-ui;padding:40px">Preparing the full report…</p>');

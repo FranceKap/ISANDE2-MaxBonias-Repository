@@ -1,6 +1,5 @@
 (() => {
   'use strict';
-  // Admin-only audit log viewer. Entries are written by database triggers.
   const ui = window.FleetDataUI;
   const $ = id => document.getElementById(id);
   const PAGE = 100;
