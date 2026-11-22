@@ -111,18 +111,23 @@
                     <label>Destination area<select id="trip-area" required><option value="metro_manila">Within Metro Manila · hourly</option><option value="outside_metro">Outside Metro Manila · distance</option></select></label>
                     <label>Entire trip distance (km)<input id="trip-distance" type="number" min="0" max="999999" step="0.01" required /></label>
                     <label>Actual work hours<input id="trip-hours" type="number" min="0" max="24" step="0.01" required /></label>
+                    <label id="trip-truck-field" hidden>Truck (optional)<select id="trip-truck"><option value="">No truck</option></select></label>
                     <label>Status<select id="trip-status" required><option value="completed">Completed</option><option value="scheduled">Scheduled</option><option value="in_progress">In progress</option><option value="cancelled">Cancelled</option></select></label>
                   </fieldset>
                   <div class="form-actions"><button class="btn-primary" type="submit" id="save-trip" disabled>Save trip</button><button class="edit-btn" type="button" id="cancel-trip-edit" hidden>Cancel edit</button></div>
                 </form>
               </div>
               <div class="data-card">
-                <div class="table-toolbar"><label for="trip-search" class="visually-hidden">Search trips</label><input class="search-input" id="trip-search" type="search" placeholder="Search driver, destination, date or pay basis…" /></div>
+                <div class="table-toolbar trip-filters"><label for="trip-search" class="visually-hidden">Search trips</label><input class="search-input" id="trip-search" type="search" placeholder="Search driver, destination, date or pay basis…" />
+                  <label>From<input id="trip-from" type="date" /></label><label>To<input id="trip-to" type="date" /></label>
+                  <label>Status<select id="trip-filter-status"><option value="">All</option><option value="completed">Completed</option><option value="scheduled">Scheduled</option><option value="in_progress">In progress</option><option value="cancelled">Cancelled</option></select></label>
+                  <button class="edit-btn" type="button" id="trip-clear-filters">Clear</button></div>
                 <p class="table-help">Trip earnings below exclude daily overtime and guarantee adjustments. Use the daily pay breakdown for final earnings. Historical and finalized payroll trips are read-only.</p>
                 <div class="table-responsive"><table class="data-table" id="trip-table">
-                  <thead><tr><th>Date</th><th>Driver</th><th>Origin → Destination</th><th>Distance (km)</th><th>Hours</th><th>Pay basis</th><th>Trip earnings</th><th>Status</th><th>Action</th></tr></thead>
-                  <tbody><tr><td colspan="9" class="empty-state">Loading saved trips…</td></tr></tbody>
+                  <thead><tr><th>Date</th><th>Driver</th><th>Truck · GPS</th><th>Origin → Destination</th><th>Distance (km)</th><th>Hours</th><th>Pay basis</th><th>Trip earnings</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody><tr><td colspan="10" class="empty-state">Loading saved trips…</td></tr></tbody>
                 </table></div>
+                <div class="pager" id="trip-pager"><span id="trip-count" aria-live="polite"></span><div><button class="edit-btn" type="button" id="trip-prev">Previous</button><span id="trip-page"></span><button class="edit-btn" type="button" id="trip-next">Next</button></div></div>
               </div>
               <div class="data-card daily-pay-card">
                 <div class="table-toolbar"><h2>Daily pay breakdown</h2></div>

@@ -11,6 +11,7 @@ before(async () => {
   try {
     await db.exec(await migration('20261110104936_truck_gps.sql'));
     await db.exec(await migration('20261122090000_admin_manage_records.sql'));
+    await db.exec(await migration('20261122120000_trip_trucks.sql'));
   } catch (error) { await db.close(); db = null; throw new Error(error.message); }
 });
 after(async () => { await db?.close(); });
@@ -93,4 +94,32 @@ test('trucks and phones without history can be deleted; with history they are ke
   await assert.rejects(call('select public.gps_delete_device($1)', [phone.device_id]), /Disable selected phone/);
   await assert.rejects(call('select public.gps_delete_truck($1)', [kept]), /phones first/);
   assert.equal((await call('select count(*)::int n from public.gps_positions')).rows[0].n, 1);
+});
+
+test('trips can be linked to a truck without changing pay, and GPS distance is summed per day', async () => {
+  const truck = (await call(`select public.gps_save_truck('{"plate_number":"trk100","name":"Linked"}'::jsonb) as id`)).rows[0].id;
+  const tripId = await save(db, { trip_date: '2026-11-12' });
+  const fingerprint = async () => (await db.query(`select public.driver_pay_fingerprint(1,'2026-11-10','2026-11-20',0,0) f`)).rows[0].f;
+  const before = await fingerprint();
+  await call('select public.set_trip_truck($1,$2)', [tripId, truck]);
+  assert.equal((await call('select truck_id from public.trips where id=$1', [tripId])).rows[0].truck_id, truck);
+  assert.equal(await fingerprint(), before, 'linking a truck must not make pending payroll stale');
+  await assert.rejects(call('select public.set_trip_truck($1,$2)', [tripId, truck], outsiderId), /staff profile/);
+  await assert.rejects(call('select public.gps_delete_truck($1)', [truck]), /linked to logged trips/);
+  await db.query(`update public.trucks set is_active=false where id=$1`, [truck]);
+  await assert.rejects(call('select public.set_trip_truck($1,$2)', [tripId, truck]), /enabled truck/);
+  await call('select public.set_trip_truck($1,null)', [tripId]);
+
+  const phone = (await call('select public.gps_pair_device($1::jsonb) as r',
+    [JSON.stringify({ identifier: 'phone-gps', label: 'GPS phone', truck_id: (await call(`select public.gps_save_truck('{"plate_number":"trk200","name":"Moving"}'::jsonb) as id`)).rows[0].id })])).rows[0].r;
+  await db.exec(`insert into public.gps_positions (device_id, assignment_id, truck_id, recorded_at, latitude, longitude, accuracy_m)
+    select id, assignment_id, truck_id, t, lat, 121, acc from public.gps_devices,
+      (values ('2026-11-12 08:00+08'::timestamptz, 14.50, 5), ('2026-11-12 08:10+08', 14.51, 5),
+              ('2026-11-12 08:15+08', 14.90, 900), ('2026-11-12 08:20+08', 14.52, 5)) v(t, lat, acc)
+    where id=${phone.device_id}`);
+  const day = (await call(`select work_date::text, fixes, gps_km::float km from public.truck_daily_gps`)).rows;
+  assert.equal(day.length, 1);
+  assert.equal(day[0].work_date, '2026-11-12');
+  assert.equal(day[0].fixes, 3, 'the inaccurate fix is skipped');
+  assert.ok(Math.abs(day[0].km - 2.22) < 0.02, `expected about 2.22 km, got ${day[0].km}`);
 });

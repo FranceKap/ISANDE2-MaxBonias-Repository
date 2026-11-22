@@ -1411,3 +1411,12 @@ button:disabled { cursor: wait; }
 .rate-form { grid-template-columns: repeat(3, 1fr); padding-top: 14px; }
 @media (max-width: 900px) { .inline-form, .rate-form { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .inline-form, .rate-form { grid-template-columns: 1fr; } }
+
+/* Trip log filters and paging */
+.trip-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.trip-filters .search-input { flex: 1 1 240px; }
+.trip-filters label { display: flex; flex-direction: column; font-size: 12px; color: #526986; gap: 3px; }
+.trip-filters input[type="date"], .trip-filters select { padding: 7px 8px; border: 1px solid #d5dee9; border-radius: 8px; font: inherit; }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 4px 0; color: #526986; font-size: 13px; flex-wrap: wrap; }
+.pager > div { display: flex; align-items: center; gap: 10px; }
+.pager button:disabled { opacity: .45; cursor: not-allowed; }

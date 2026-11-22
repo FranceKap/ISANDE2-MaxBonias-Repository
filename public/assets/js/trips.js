@@ -11,7 +11,10 @@
     driver_id: 'trip-driver', trip_date: 'trip-date', origin: 'trip-origin', destination: 'trip-destination',
     destination_area: 'trip-area', distance_km: 'trip-distance', hours: 'trip-hours', status: 'trip-status',
   };
-  let client, trips = [], days = [], drivers = [], periods = [], policies = [], workdays = [];
+  let client, trips = [], days = [], drivers = [], periods = [], policies = [], workdays = [], trucks = [], gpsDays = [];
+  let trucksAvailable = false;
+  const truckLabel = id => { const t = trucks.find(x => x.id === id); return t ? t.plate_number : ''; };
+  const gpsKm = trip => gpsDays.find(d => d.truck_id === trip.truck_id && d.work_date === trip.trip_date)?.gps_km;
   let busy = true, editingId = null, entryKey;
 
   function describeRates() {
@@ -29,8 +32,17 @@
     const driver = drivers.find(item => String(item.id) === String(id));
     return driver ? `${driver.first_name} ${driver.last_name}` : `Driver ${id}`;
   };
-  const visibleTrips = () => trips.filter(trip => [trip.trip_date, driverName(trip.driver_id), trip.origin,
-    trip.destination, trip.pay_basis, trip.status].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()));
+  const PAGE_SIZE = 25;
+  let page = 0;
+  const filterValue = id => document.getElementById(id).value;
+  const visibleTrips = () => {
+    const text = search.value.trim().toLowerCase();
+    const from = filterValue('trip-from'), to = filterValue('trip-to'), state = filterValue('trip-filter-status');
+    return trips.filter(trip => (!from || trip.trip_date >= from) && (!to || trip.trip_date <= to)
+      && (!state || trip.status === state)
+      && [trip.trip_date, driverName(trip.driver_id), trip.origin, trip.destination, trip.pay_basis, trip.status]
+        .join(' ').toLowerCase().includes(text));
+  };
   const locked = trip => !trip.destination_area || periods.some(period => period.status !== 'open'
     && trip.trip_date >= period.start_date && trip.trip_date <= period.end_date);
 
@@ -54,9 +66,20 @@
 
   function renderTrips() {
     tbody.replaceChildren();
-    for (const trip of visibleTrips()) {
+    const matches = visibleTrips();
+    const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
+    page = Math.min(page, pages - 1);
+    const first = page * PAGE_SIZE;
+    document.querySelector('#trip-count').textContent = matches.length
+      ? `Showing ${first + 1}–${Math.min(first + PAGE_SIZE, matches.length)} of ${matches.length} trips` : '';
+    document.querySelector('#trip-page').textContent = `Page ${page + 1} of ${pages}`;
+    document.querySelector('#trip-prev').disabled = page === 0;
+    document.querySelector('#trip-next').disabled = page >= pages - 1;
+    for (const trip of matches.slice(first, first + PAGE_SIZE)) {
       const row = document.createElement('tr');
       ui.cell(row, trip.trip_date); ui.cell(row, driverName(trip.driver_id));
+      { const plate = truckLabel(trip.truck_id); const km = plate ? gpsKm(trip) : undefined;
+        ui.cell(row, plate ? (km !== undefined ? `${plate} · ${Number(km).toLocaleString('en-PH')} km` : plate) : '—'); }
       ui.cell(row, `${trip.origin} → ${trip.destination}`); ui.cell(row, trip.distance_km);
       ui.cell(row, trip.hours);
       ui.cell(row, trip.pay_basis === 'distance' ? 'Distance' : 'Hours');
@@ -70,7 +93,7 @@
       }
       tbody.append(row);
     }
-    if (!tbody.children.length) ui.empty(tbody, 9, 'No trips match your search.');
+    if (!tbody.children.length) ui.empty(tbody, 10, 'No trips match your search.');
   }
 
   function renderDays() {
@@ -93,6 +116,11 @@
       ui.allRows(() => client.from('driver_workdays').select('*').order('work_date').order('driver_id')),
       ui.allRows(() => client.from('driver_pay_policies').select('*').order('effective_from', { ascending: false })),
     ]);
+    if (trucksAvailable) {
+      try {
+        gpsDays = await ui.allRows(() => client.from('truck_daily_gps').select('*').order('work_date', { ascending: false }));
+      } catch { gpsDays = []; }
+    }
     renderTrips(); renderDays(); describeRates();
   }
 
@@ -102,6 +130,7 @@
     const trip = trips.find(item => String(item.id) === button.dataset.edit);
     editingId = trip.id;
     for (const [key, id] of Object.entries(fields)) document.getElementById(id).value = trip[key];
+    document.querySelector('#trip-truck').value = trip.truck_id ?? '';
     document.querySelector('#trip-form-title').textContent = `Edit trip #${trip.id}`;
     saveButton.textContent = 'Save changes';
     document.querySelector('#cancel-trip-edit').hidden = false;
@@ -114,12 +143,20 @@
   document.querySelector('#cancel-trip-edit').addEventListener('click', () => {
     resetForm(); ui.message(status, 'Edit cancelled.');
   });
-  search.addEventListener('input', renderTrips);
+  const refilter = () => { page = 0; renderTrips(); };
+  search.addEventListener('input', refilter);
+  for (const id of ['trip-from', 'trip-to', 'trip-filter-status']) document.getElementById(id).addEventListener('change', refilter);
+  document.querySelector('#trip-clear-filters').addEventListener('click', () => {
+    search.value = ''; for (const id of ['trip-from', 'trip-to', 'trip-filter-status']) document.getElementById(id).value = '';
+    refilter();
+  });
+  document.querySelector('#trip-prev').addEventListener('click', () => { page -= 1; renderTrips(); });
+  document.querySelector('#trip-next').addEventListener('click', () => { page += 1; renderTrips(); });
   exportButton.addEventListener('click', () => {
     if (busy) return;
     ui.csv('driver-trips.csv', [
-      ['Date', 'Driver', 'Origin', 'Destination', 'Distance (km)', 'Hours', 'Pay basis', 'Trip earnings before daily adjustments', 'Status'],
-      ...visibleTrips().map(trip => [trip.trip_date, driverName(trip.driver_id), trip.origin, trip.destination,
+      ['Date', 'Driver', 'Truck', 'Origin', 'Destination', 'Distance (km)', 'Hours', 'Pay basis', 'Trip earnings before daily adjustments', 'Status'],
+      ...visibleTrips().map(trip => [trip.trip_date, driverName(trip.driver_id), truckLabel(trip.truck_id), trip.origin, trip.destination,
         Number(trip.distance_km), Number(trip.hours), trip.pay_basis, Number(trip.total_pay).toFixed(2), trip.status]),
     ]);
   });
@@ -131,10 +168,17 @@
     else payload.entry_key = entryKey;
     setBusy(true); ui.message(status, 'Saving trip…');
     let saved = false;
+    const truck = document.querySelector('#trip-truck').value;
+    const previousTruck = editingId ? trips.find(item => item.id === editingId)?.truck_id ?? '' : '';
     try {
-      const { error } = await client.rpc('save_driver_trip', { p_trip: payload });
+      const { data: tripId, error } = await client.rpc('save_driver_trip', { p_trip: payload });
       if (error) throw new Error(error.message);
-      saved = true; resetForm(); await reload();
+      saved = true;
+      if (trucksAvailable && String(truck) !== String(previousTruck)) {
+        const linked = await client.rpc('set_trip_truck', { p_trip_id: tripId, p_truck_id: truck ? Number(truck) : null });
+        if (linked.error) throw new Error(`The truck was not linked: ${linked.error.message}`);
+      }
+      resetForm(); await reload();
       ui.message(status, 'Trip saved. Daily pay is up to date. Refresh pending payroll before payment.');
     } catch (error) {
       ui.message(status, saved ? `Trip saved, but the list could not reload: ${error.message} Reload this page before entering it again.` : error.message, true);
@@ -151,11 +195,21 @@
         const option = document.createElement('option'); option.value = driver.id;
         option.textContent = `${driverName(driver.id)} · ${driver.employee_id}`; select.append(option);
       }
+      try {
+        trucks = await ui.allRows(() => client.from('trucks').select('id,plate_number,name,is_active').order('plate_number'));
+        trucksAvailable = true;
+        const truckSelect = document.querySelector('#trip-truck');
+        for (const truck of trucks) {
+          const option = new Option(`${truck.plate_number} · ${truck.name}${truck.is_active ? '' : ' (disabled)'}`, truck.id);
+          option.disabled = !truck.is_active; truckSelect.append(option);
+        }
+        document.querySelector('#trip-truck-field').hidden = false;
+      } catch { trucksAvailable = false; }
       await reload();
       setBusy(false); document.body.dataset.pageReady = 'true';
       ui.message(status, 'Saved trips loaded.');
     } catch (error) {
-      ui.empty(tbody, 9, 'Trips could not be loaded.');
+      ui.empty(tbody, 10, 'Trips could not be loaded.');
       ui.empty(dailyBody, 8, 'Daily pay could not be loaded.');
       ui.message(status, error.message, true);
     }
