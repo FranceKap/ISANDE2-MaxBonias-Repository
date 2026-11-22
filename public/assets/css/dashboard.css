@@ -1420,3 +1420,7 @@ button:disabled { cursor: wait; }
 .pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 4px 0; color: #526986; font-size: 13px; flex-wrap: wrap; }
 .pager > div { display: flex; align-items: center; gap: 10px; }
 .pager button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Audit log */
+.audit-details { font-size: 12.5px; color: #334a63; max-width: 520px; word-break: break-word; }
+.audit-details div + div { margin-top: 2px; }

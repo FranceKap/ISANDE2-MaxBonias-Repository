@@ -145,6 +145,24 @@
     if (!document.hidden) timer = window.setTimeout(refresh, REFRESH_MS);
   }
 
+  // Supabase Realtime: refresh shortly after any relevant row changes.
+  let channel, realtime = false, pending = false, debounce;
+  function subscribe() {
+    if (channel || typeof client?.channel !== 'function') return;
+    channel = client.channel('dashboard-live');
+    for (const table of ['trips', 'drivers', 'payroll_records', 'cash_advances', 'gps_latest_positions', 'trucks']) {
+      channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => {
+        window.clearTimeout(debounce);
+        debounce = window.setTimeout(() => { if (busy) pending = true; else refresh(); }, 1500);
+      });
+    }
+    channel.subscribe(state => {
+      realtime = state === 'SUBSCRIBED';
+      if (everLoaded && !busy) setText('dashboard-updated', liveText());
+    });
+  }
+  const liveText = () => `Live · updated ${clock()} · ${realtime ? 'instant updates on' : 'refreshes every 30 seconds'}`;
+
   async function refresh() {
     if (busy) return;
     busy = true;
@@ -155,7 +173,8 @@
       client = client || await ui.requireClient();
       await load(client);
       everLoaded = true;
-      setText('dashboard-updated', `Live · updated ${clock()} · refreshes every 30 seconds`);
+      subscribe();
+      setText('dashboard-updated', liveText());
     } catch (error) {
       bar?.classList.add('is-error');
       setText('dashboard-updated', `Update failed at ${clock()} · retrying in 30 seconds`);
@@ -170,11 +189,13 @@
       bar?.classList.remove('is-loading');
       if (button) button.disabled = false;
       schedule();
+      if (pending) { pending = false; refresh(); }
     }
   }
 
   button?.addEventListener('click', refresh);
   document.addEventListener('visibilitychange', () => { if (document.hidden) window.clearTimeout(timer); else refresh(); });
-  window.addEventListener('pagehide', () => window.clearTimeout(timer));
+  window.addEventListener('pagehide', () => { window.clearTimeout(timer); if (channel) { client.removeChannel(channel); channel = null; realtime = false; } });
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   refresh();
 })();
