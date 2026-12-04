@@ -148,6 +148,14 @@
                 <p class="gps-note">Every save generates a new URL and immediately revokes the previous one. The selected phone is enabled. Disable a truck’s old phone before assigning another phone to it. Deleting a phone keeps every route it recorded.</p>
               </form>
             </div>
+            <div id="device-secret" class="gps-secret" hidden>
+              <h3>One-time Server URL · <span id="secret-device"></span></h3>
+              <p>Copy this private credential into Traccar Client. It is cleared when this page is hidden or left. A lost URL requires rotation.</p>
+              <label for="device-server-url">Server URL</label>
+              <input id="device-server-url" type="text" readonly autocomplete="off" spellcheck="false" aria-describedby="copy-secret-message" />
+              <div class="gps-actions"><button id="copy-server-url" type="button">Copy Server URL</button><button id="clear-server-url" type="button">Clear URL now</button></div>
+              <p id="copy-secret-message" role="status"></p>
+            </div>
             <div class="gps-fuel-admin">
               <h3>Fuel estimates and diesel prices</h3>
               <p class="gps-note">Route fuel and cost ranges use each truck's km/L rate, the usage allowance below and the week's diesel price. Prices update automatically from DOE's weekly Metro Manila price monitoring; a price saved here is used instead from its start date until a newer price begins.</p>
@@ -180,14 +188,6 @@
                   <p class="gps-note">Remove a price set by an admin to go back to DOE prices for that week.</p>
                 </div>
               </div>
-            </div>
-            <div id="device-secret" class="gps-secret" hidden>
-              <h3>One-time Server URL · <span id="secret-device"></span></h3>
-              <p>Copy this private credential into Traccar Client. It is cleared when this page is hidden or left. A lost URL requires rotation.</p>
-              <label for="device-server-url">Server URL</label>
-              <input id="device-server-url" type="text" readonly autocomplete="off" spellcheck="false" aria-describedby="copy-secret-message" />
-              <div class="gps-actions"><button id="copy-server-url" type="button">Copy Server URL</button><button id="clear-server-url" type="button">Clear URL now</button></div>
-              <p id="copy-secret-message" role="status"></p>
             </div>
           </section>
 
