@@ -14,6 +14,7 @@ before(async () => {
     await db.exec(await migration('20261122120000_trip_trucks.sql'));
     await db.exec(await migration('20261122130000_audit_log_and_realtime.sql'));
     await db.exec(await migration('20261204170000_driver_deletion.sql'));
+    await db.exec(await migration('20261205090000_archived_driver_fixes.sql'));
   } catch (error) { await db.close(); db = null; throw new Error(error.message); }
 });
 after(async () => { await db?.close(); });
@@ -73,6 +74,21 @@ test('an active driver cannot be archived and keeps their trips', async () => {
   await save(db, { driver_id: 1 });
   await assert.rejects(call('select public.delete_driver(1)'), /Set their status to Inactive/);
   assert.equal((await call('select count(*)::int n from public.trips where driver_id=1')).rows[0].n, 1);
+});
+
+test('an archived driver frees their employee ID and cannot be edited back', async () => {
+  const id = await saveDriver({ ...valid, employee_id: 'ARC-1', employment_status: 'inactive' });
+  await assert.rejects(saveDriver({ ...valid, employee_id: 'arc-1' }), /already uses employee ID ARC-1/);
+  await call('select public.delete_driver($1)', [id]);
+  const reused = await saveDriver({ ...valid, employee_id: 'arc-1' });
+  assert.notEqual(reused, id);
+  assert.equal((await call('select employee_id from public.drivers where id=$1', [reused])).rows[0].employee_id, 'ARC-1');
+  await assert.rejects(saveDriver({ ...valid, id, employee_id: 'ARC-9', employment_status: 'active' }), /Driver not found/);
+  const archived = (await call('select employment_status, deleted_at from public.drivers where id=$1', [id])).rows[0];
+  assert.equal(archived.employment_status, 'inactive');
+  assert.ok(archived.deleted_at);
+  await assert.rejects(db.query("insert into public.drivers (employee_id, first_name, last_name) values ('ARC-1','Dup','Row')"),
+    /duplicate key|unique/, 'two roster drivers still cannot share an ID');
 });
 
 test('browser roles still cannot delete drivers or logs directly', async () => {
