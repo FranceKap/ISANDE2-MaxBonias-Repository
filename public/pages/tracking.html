@@ -135,22 +135,6 @@
                 <button id="delete-truck" type="button" class="gps-danger" disabled>Delete selected truck</button>
                 <p class="gps-note">To disable a truck, select it, clear the enabled checkbox and save. The fuel rate is optional and is used to estimate fuel from recorded GPS distance. Records and history are preserved.</p>
               </form>
-              <form id="fuel-settings-form" class="gps-form">
-                <h3>Fuel estimate</h3>
-                <label>Fuel usage allowance (± %)<input id="fuel-margin" type="number" min="0" max="50" step="0.5" inputmode="decimal" required /></label>
-                <button type="submit" class="gps-primary">Save allowance</button>
-                <p class="gps-note">Widens each route's estimated litres to cover traffic, idling and load.</p>
-              </form>
-              <form id="diesel-price-form" class="gps-form">
-                <h3>Diesel price (₱ per litre)</h3>
-                <label>Lowest price<input id="diesel-low" type="number" min="1" max="299" step="0.01" inputmode="decimal" required /></label>
-                <label>Highest price<input id="diesel-high" type="number" min="1" max="299" step="0.01" inputmode="decimal" required /></label>
-                <label>Typical price (optional)<input id="diesel-common" type="number" min="1" max="299" step="0.01" inputmode="decimal" /></label>
-                <label>Applies for 7 days from<input id="diesel-start" type="date" required /></label>
-                <button type="submit" class="gps-primary">Save diesel price</button>
-                <p class="gps-note">Prices update automatically each week from DOE's Metro Manila price monitoring. A price you save here is used instead, from its start date until a newer price begins. Remove it to go back to DOE prices.</p>
-                <div class="gps-table-wrap"><table class="data-table"><caption class="gps-sr-only">Recent diesel prices</caption><thead><tr><th>Week</th><th>Price range</th><th>Typical</th><th>Source</th><th></th></tr></thead><tbody id="diesel-price-body"></tbody></table></div>
-              </form>
               <form id="device-form" class="gps-form">
                 <h3>Phone assignment and credential</h3>
                 <label>New or existing phone<select id="device-id"><option value="">Enroll a new phone</option></select></label>
@@ -163,6 +147,39 @@
                 <button id="delete-device" type="button" class="gps-danger" disabled>Delete selected phone</button>
                 <p class="gps-note">Every save generates a new URL and immediately revokes the previous one. The selected phone is enabled. Disable a truck’s old phone before assigning another phone to it. Deleting a phone keeps every route it recorded.</p>
               </form>
+            </div>
+            <div class="gps-fuel-admin">
+              <h3>Fuel estimates and diesel prices</h3>
+              <p class="gps-note">Route fuel and cost ranges use each truck's km/L rate, the usage allowance below and the week's diesel price. Prices update automatically from DOE's weekly Metro Manila price monitoring; a price saved here is used instead from its start date until a newer price begins.</p>
+              <div class="gps-fuel-admin-grid">
+                <div class="gps-fuel-forms">
+                  <form id="fuel-settings-form" class="gps-form gps-subcard">
+                    <h4>Fuel usage allowance</h4>
+                    <div class="gps-inline-row">
+                      <label>Allowance (± %)<input id="fuel-margin" type="number" min="0" max="50" step="0.5" inputmode="decimal" required /></label>
+                      <button type="submit" class="gps-primary">Save allowance</button>
+                    </div>
+                    <p class="gps-note">Widens each route's estimated litres to cover traffic, idling and load.</p>
+                  </form>
+                  <form id="diesel-price-form" class="gps-form gps-subcard">
+                    <h4>Set diesel price (₱ per litre)</h4>
+                    <div class="gps-price-fields">
+                      <label>Lowest<input id="diesel-low" type="number" min="1" max="299" step="0.01" inputmode="decimal" placeholder="e.g. 78.20" required /></label>
+                      <label>Highest<input id="diesel-high" type="number" min="1" max="299" step="0.01" inputmode="decimal" placeholder="e.g. 87.70" required /></label>
+                      <label>Typical (optional)<input id="diesel-common" type="number" min="1" max="299" step="0.01" inputmode="decimal" placeholder="e.g. 84.00" /></label>
+                    </div>
+                    <div class="gps-inline-row">
+                      <label>Applies for 7 days from<input id="diesel-start" type="date" required /></label>
+                      <button type="submit" class="gps-primary">Save diesel price</button>
+                    </div>
+                  </form>
+                </div>
+                <div class="gps-subcard">
+                  <h4>Recent diesel prices</h4>
+                  <div class="gps-table-wrap gps-price-table"><table class="data-table"><caption class="gps-sr-only">Recent diesel prices</caption><thead><tr><th>Week</th><th>Price range</th><th>Typical</th><th>Source</th><th><span class="gps-sr-only">Action</span></th></tr></thead><tbody id="diesel-price-body"></tbody></table></div>
+                  <p class="gps-note">Remove a price set by an admin to go back to DOE prices for that week.</p>
+                </div>
+              </div>
             </div>
             <div id="device-secret" class="gps-secret" hidden>
               <h3>One-time Server URL · <span id="secret-device"></span></h3>

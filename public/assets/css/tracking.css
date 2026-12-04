@@ -30,6 +30,23 @@
 .gps-panel button.gps-danger { color: #ab2937; border-color: #e3bdc1; background: #fffafa; }
 .gps-panel button:disabled, .gps-form :disabled { cursor: not-allowed; opacity: .55; }
 .gps-admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 18px; }
+.gps-fuel-admin { margin-top: 28px; padding-top: 24px; border-top: 1px solid #e4ebe7; }
+.gps-fuel-admin > .gps-note { margin: 0 0 16px; max-width: 900px; }
+.gps-fuel-admin-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 24px; align-items: start; }
+.gps-fuel-forms { display: grid; gap: 16px; }
+.gps-subcard { padding: 18px; border: 1px solid #e4ebe7; border-radius: 12px; background: #fbfdfc; min-width: 0; }
+.gps-subcard h4 { margin: 0; font-size: 14px; color: #263c32; }
+.gps-subcard .gps-note { margin: 0; }
+.gps-inline-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.gps-price-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.gps-price-table { margin: 12px 0; }
+.gps-price-table .data-table { min-width: 0; width: 100%; }
+.gps-price-table th, .gps-price-table td { padding: 10px; font-size: 13px; }
+.gps-table-wrap.gps-price-table td { white-space: normal; }
+.gps-table-wrap.gps-price-table td:nth-child(2) { white-space: nowrap; }
+.gps-price-table th { white-space: normal; letter-spacing: 0.02em; }
+.gps-price-table td:last-child { text-align: right; }
+.gps-price-table button { padding: 6px 12px; }
 .gps-route-controls { grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr) auto; align-items: end; margin: 20px 0; }
 .gps-status { font-weight: 700; white-space: nowrap; }
 .gps-recent { color: #087d52; }
@@ -47,4 +64,5 @@
 .tracker-card .gps-table-wrap { margin: 16px 20px; }
 .tracker-card > .gps-note, .tracker-card > .data-message { margin: 12px 20px; }
 .tracker-card .tracker-footer a { color: #178866; font-weight: 600; }
-@media (max-width: 800px) { .gps-admin-grid { grid-template-columns: 1fr; } .gps-panel { padding: 18px; } .gps-route-controls { grid-template-columns: 1fr; } .gps-map { height: 260px; } }
+@media (max-width: 1100px) { .gps-fuel-admin-grid { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { .gps-admin-grid { grid-template-columns: 1fr; } .gps-price-fields, .gps-inline-row { grid-template-columns: 1fr; } .gps-panel { padding: 18px; } .gps-route-controls { grid-template-columns: 1fr; } .gps-map { height: 260px; } }
