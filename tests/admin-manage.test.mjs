@@ -15,6 +15,7 @@ before(async () => {
     await db.exec(await migration('20261122130000_audit_log_and_realtime.sql'));
     await db.exec(await migration('20261204170000_driver_deletion.sql'));
     await db.exec(await migration('20261205090000_archived_driver_fixes.sql'));
+    await db.exec(await migration('20261205100000_phone_archiving.sql'));
   } catch (error) { await db.close(); db = null; throw new Error(error.message); }
 });
 after(async () => { await db?.close(); });
@@ -97,7 +98,7 @@ test('browser roles still cannot delete drivers or logs directly', async () => {
   await assert.rejects(call('delete from public.trips'), /permission denied/);
 });
 
-test('trucks and phones without history can be deleted; with history they are kept', async () => {
+test('phones without history are removed; phones with history are archived and their routes kept', async () => {
   const truck = (await call(`select public.gps_save_truck('{"plate_number":"abc123","name":"Spare"}'::jsonb) as id`)).rows[0].id;
   const paired = (await call('select public.gps_pair_device($1::jsonb) as r',
     [JSON.stringify({ identifier: 'phone-9', label: 'Spare phone', truck_id: truck })])).rows[0].r;
@@ -111,9 +112,27 @@ test('trucks and phones without history can be deleted; with history they are ke
     [JSON.stringify({ identifier: 'phone-10', label: 'Used phone', truck_id: kept })])).rows[0].r;
   await db.exec(`insert into public.gps_positions (device_id, assignment_id, truck_id, recorded_at, latitude, longitude)
     select id, assignment_id, truck_id, now(), 14.5, 121 from public.gps_devices where id=${phone.device_id}`);
-  await assert.rejects(call('select public.gps_delete_device($1)', [phone.device_id]), /Disable selected phone/);
   await assert.rejects(call('select public.gps_delete_truck($1)', [kept]), /phones first/);
-  assert.equal((await call('select count(*)::int n from public.gps_positions')).rows[0].n, 1);
+  await call('select public.gps_delete_device($1)', [phone.device_id]);
+  const archived = (await call('select enabled, deleted_at from public.gps_devices where id=$1', [phone.device_id])).rows[0];
+  assert.equal(archived.enabled, false);
+  assert.ok(archived.deleted_at, 'phone with history is archived, not removed');
+  assert.equal((await call('select count(*)::int n from public.gps_positions')).rows[0].n, 1, 'route points kept');
+  assert.equal((await call(`select (public.gps_get_route($1, (now() at time zone 'Asia/Manila')::date))->>'total_count' n`, [kept])).rows[0].n, '1',
+    'route still loads for the truck');
+  assert.equal((await db.query('select count(*)::int n from private.gps_device_secrets where device_id=$1', [phone.device_id])).rows[0].n, 0,
+    'credential revoked');
+  assert.equal((await call('select count(*)::int n from public.gps_assignments where device_id=$1 and ended_at is null', [phone.device_id])).rows[0].n, 0);
+  await assert.rejects(call('select public.gps_delete_device($1)', [phone.device_id]), /Phone not found/);
+  await assert.rejects(call('select public.gps_pair_device($1::jsonb)',
+    [JSON.stringify({ device_id: phone.device_id, identifier: 'phone-10', label: 'Back', truck_id: kept })]), /Device not found/);
+  const reused = (await call('select public.gps_pair_device($1::jsonb) as r',
+    [JSON.stringify({ identifier: 'phone-10', label: 'Replacement', truck_id: kept })])).rows[0].r;
+  assert.notEqual(reused.device_id, phone.device_id, 'identifier can be enrolled again');
+  assert.equal((await call('select device_id from public.gps_truck_status where truck_id=$1', [kept])).rows[0].device_id, reused.device_id);
+  await assert.rejects(call('select public.gps_delete_truck($1)', [kept]), /phones first/);
+  await call('select public.gps_delete_device($1)', [reused.device_id]);
+  await assert.rejects(call('select public.gps_delete_truck($1)', [kept]), /GPS history/);
 });
 
 test('trips can be linked to a truck without changing pay, and GPS distance is summed per day', async () => {

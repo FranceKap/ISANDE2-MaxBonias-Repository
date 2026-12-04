@@ -65,7 +65,7 @@
   async function metadata() {
     const result = await Promise.all([
       ui.allRows(() => client.from('trucks').select('*').order('plate_number')),
-      ui.allRows(() => client.from('gps_devices').select('*').order('identifier')),
+      ui.allRows(() => client.from('gps_devices').select('*').is('deleted_at', null).order('identifier')),
       ui.allRows(() => client.from('drivers').select('id,employee_id,first_name,last_name,employment_status').is('deleted_at', null).order('last_name')),
     ]);
     [trucks, devices] = result;
@@ -174,9 +174,9 @@ This cannot be undone. Trucks with phones or GPS history cannot be deleted; clea
     const deviceId = id($('device-id').value);
     const device = devices.find(row => String(row.id) === String(deviceId));
     if (!deviceId || !device) return;
-    if (!window.confirm(`Delete phone ${device.identifier} · ${device.label} permanently?
+    if (!window.confirm(`Delete phone ${device.identifier} · ${device.label}?
 
-This cannot be undone. Phones that have reported locations cannot be deleted; disable them instead.`)) return;
+The phone stops uploading and leaves the phone list. Every route it recorded is kept and stays viewable under Recorded route.`)) return;
     void mutate(async () => {
       const { error } = await client.rpc('gps_delete_device', { p_id: deviceId });
       if (error) throw new ShownError(error.message);
