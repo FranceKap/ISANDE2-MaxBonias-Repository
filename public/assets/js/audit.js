@@ -21,10 +21,11 @@
       return Object.entries(changes).filter(([key]) => !hidden.has(key))
         .map(([key, [before, after]]) => `${label(key)}: ${show(before)} → ${show(after)}`);
     }
-    const pick = ['employee_id', 'first_name', 'last_name', 'trip_date', 'origin', 'destination', 'status', 'amount', 'date_given',
+    const pick = ['outcome', 'employee_id', 'first_name', 'last_name', 'trip_date', 'origin', 'destination', 'status', 'amount', 'date_given',
       'start_date', 'end_date', 'net_pay', 'effective_from', 'hourly_rate', 'plate_number', 'name', 'identifier', 'label', 'username', 'role', 'active',
-      'trip_count', 'distance_km', 'license_number', 'gender', 'date_of_hire', 'birth_date', 'license_expiry'];
-    return pick.filter(key => key in changes).map(key => `${label(key)}: ${show(changes[key])}`);
+      'trip_count', 'distance_km', 'license_number', 'gender', 'date_of_hire', 'birth_date', 'license_expiry',
+      'truck_plate', 'driver_name', 'position_count', 'first_fix_at', 'last_fix_at'];
+    return pick.filter(key => key in changes).map(key => `${label(key)}: ${key.endsWith('_at') && changes[key] ? when(changes[key]) : show(changes[key])}`);
   }
 
   function render() {

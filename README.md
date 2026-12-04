@@ -130,7 +130,7 @@ Statutory deductions (SSS, PhilHealth, Pag-IBIG, withholding tax) are intentiona
 
 ### Audit log
 
-Database triggers record every insert, change and delete on drivers, trips, payroll periods and records, cash advances, pay rates, trucks, GPS phones and staff access: who did it, when, and the fields that changed. Admins view it on **Audit log**; nobody can edit or delete entries from the app. Deleting an inactive driver archives it and writes a full snapshot (identity, license, hire date, and lifetime trip count, distance and net pay) so the driver's record stays available for record-keeping. The dashboard also listens to Supabase Realtime and refreshes within seconds of a change (with a 30-second fallback).
+Database triggers record every insert, change and delete on drivers, trips, payroll periods and records, cash advances, pay rates, trucks, GPS phones and staff access: who did it, when, and the fields that changed. Admins view it on **Audit log**; nobody can edit or delete entries from the app. Deleting an inactive driver archives it and writes a full snapshot (identity, license, hire date, and lifetime trip count, distance and net pay) so the driver's record stays available for record-keeping. Deleting a GPS phone likewise writes one entry of its own: the phone's identifier, label, truck, driver, how many fixes it recorded and when, and whether it was archived with its routes kept or removed because it never reported. Each driver or phone deletion appears once, as **Deleted**, with an outcome line; filter by **Action: Deleted** to list them all. The dashboard also listens to Supabase Realtime and refreshes within seconds of a change (with a 30-second fallback).
 
 ### Verification
 

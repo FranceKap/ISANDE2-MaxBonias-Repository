@@ -17,6 +17,7 @@ before(async () => {
     await db.exec(await migration('20261205090000_archived_driver_fixes.sql'));
     await db.exec(await migration('20261205100000_phone_archiving.sql'));
     await db.exec(await migration('20261205110000_phone_driver_required.sql'));
+    await db.exec(await migration('20261205120000_deletion_audit_entries.sql'));
   } catch (error) { await db.close(); db = null; throw new Error(error.message); }
 });
 after(async () => { await db?.close(); });
@@ -102,6 +103,58 @@ test('a phone cannot be enrolled or reassigned without an active driver', async 
   const ok = (await pair({ identifier: 'phone-d', label: 'With driver', truck_id: truck, driver_id: 1 })).rows[0].r;
   assert.equal((await call('select driver_id from public.gps_devices where id=$1', [ok.device_id])).rows[0].driver_id, 1);
   await assert.rejects(pair({ device_id: ok.device_id, identifier: 'phone-d', label: 'Cleared', truck_id: truck }), /Choose the driver/);
+});
+
+test('every phone and driver deletion gets exactly one complete audit entry', async () => {
+  const lastId = async () => (await db.query('select coalesce(max(id), 0)::bigint n from public.audit_log')).rows[0].n;
+  const since = async (from, table, record) => (await db.query(
+    'select action, changes from public.audit_log where id > $1 and table_name = $2 and record_id = $3 order by id',
+    [from, table, String(record)])).rows;
+  const truck = (await call(`select public.gps_save_truck('{"plate_number":"aud100","name":"Audited"}'::jsonb) as id`)).rows[0].id;
+  const pair = identifier => call('select public.gps_pair_device($1::jsonb) as r',
+    [JSON.stringify({ identifier, label: 'Audit phone', truck_id: truck, driver_id: 1 })]).then(r => r.rows[0].r);
+
+  const unused = await pair('phone-a1');
+  let mark = await lastId();
+  await call('select public.gps_delete_device($1)', [unused.device_id]);
+  let entries = await since(mark, 'gps_devices', unused.device_id);
+  assert.equal(entries.length, 1, 'one entry for a removed phone');
+  assert.equal(entries[0].action, 'delete');
+  assert.match(entries[0].changes.outcome, /Removed/);
+  assert.equal(entries[0].changes.identifier, 'phone-a1');
+  assert.equal(entries[0].changes.truck_plate, 'AUD100');
+  assert.equal(entries[0].changes.driver_name, 'Test Driver');
+  assert.equal(Number(entries[0].changes.position_count), 0);
+
+  const used = await pair('phone-a2');
+  await db.exec(`insert into public.gps_positions (device_id, assignment_id, truck_id, recorded_at, latitude, longitude)
+    select id, assignment_id, truck_id, t, 14.5, 121 from public.gps_devices,
+      (values ('2026-11-12 08:00+08'::timestamptz), ('2026-11-12 09:00+08')) v(t) where id=${used.device_id}`);
+  mark = await lastId();
+  await call('select public.gps_delete_device($1)', [used.device_id]);
+  entries = await since(mark, 'gps_devices', used.device_id);
+  assert.equal(entries.length, 1, 'archiving writes one entry, not the raw flag changes');
+  assert.equal(entries[0].action, 'delete');
+  assert.match(entries[0].changes.outcome, /Archived; recorded routes kept/);
+  assert.equal(Number(entries[0].changes.position_count), 2);
+  assert.equal(new Date(entries[0].changes.first_fix_at).toISOString(), '2026-11-12T00:00:00.000Z');
+  assert.equal(new Date(entries[0].changes.last_fix_at).toISOString(), '2026-11-12T01:00:00.000Z');
+  assert.equal(entries[0].changes.was_enabled, true);
+
+  const later = await pair('phone-a3');
+  mark = await lastId();
+  await call('select public.gps_save_truck($1::jsonb)', [JSON.stringify({ id: truck, plate_number: 'AUD100', name: 'Renamed' })]);
+  assert.equal((await since(mark, 'trucks', truck)).length, 1, 'ordinary changes are still logged');
+  assert.ok(later.device_id);
+
+  const driver = await saveDriver({ ...valid, employee_id: 'AUD-1', employment_status: 'inactive' });
+  mark = await lastId();
+  await call('select public.delete_driver($1)', [driver]);
+  entries = await since(mark, 'drivers', driver);
+  assert.equal(entries.length, 1, 'one entry for a deleted driver');
+  assert.equal(entries[0].action, 'delete');
+  assert.match(entries[0].changes.outcome, /Archived; trips, payroll and GPS history kept/);
+  assert.equal(entries[0].changes.employee_id, 'AUD-1');
 });
 
 test('browser roles still cannot delete drivers or logs directly', async () => {
