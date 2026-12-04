@@ -99,7 +99,7 @@
 
           <section class="data-card gps-panel" aria-labelledby="route-title">
             <h2 id="route-title" class="panel-title">Recorded route</h2>
-            <p class="panel-subtitle">Select a truck and Philippine date. Detailed history is kept for 30 days, and fuel use is estimated from the recorded distance.</p>
+            <p class="panel-subtitle">Select a truck and Philippine date. Detailed history is kept for 30 days, and fuel use and diesel cost are estimated from the recorded distance and DOE’s weekly Metro Manila prices.</p>
             <form id="route-form" class="gps-form gps-route-controls">
               <label>Truck<select id="route-truck" required><option value="">Choose a truck</option></select></label>
               <label>Philippine date<input id="route-date" type="date" required /></label>
@@ -107,7 +107,7 @@
             </form>
             <p id="route-message" class="data-message" role="status">Choose a truck and Philippine date, then load its recorded route.</p>
             <p id="route-summary" class="gps-note" role="status"></p>
-            <p id="fuel-summary" class="gps-fuel" role="status"></p>
+            <div id="fuel-summary" class="gps-fuel" role="status" aria-live="polite"></div>
             <div id="gps-route-map" class="gps-map" role="region" aria-label="Recorded truck route map"></div>
             <p id="route-map-message" class="gps-note" role="status"></p>
             <div class="gps-table-wrap gps-route-table"><table class="data-table"><caption class="gps-sr-only">Recorded route points</caption><thead><tr><th>Fix time (PH)</th><th>Latitude, longitude</th><th>Speed</th><th>Accuracy</th><th>Battery</th></tr></thead><tbody id="route-body"></tbody></table></div>
@@ -134,6 +134,12 @@
                 <button type="submit" class="gps-primary">Save truck</button>
                 <button id="delete-truck" type="button" class="gps-danger" disabled>Delete selected truck</button>
                 <p class="gps-note">To disable a truck, select it, clear the enabled checkbox and save. The fuel rate is optional and is used to estimate fuel from recorded GPS distance. Records and history are preserved.</p>
+              </form>
+              <form id="fuel-settings-form" class="gps-form">
+                <h3>Fuel estimate</h3>
+                <label>Fuel usage allowance (± %)<input id="fuel-margin" type="number" min="0" max="50" step="0.5" inputmode="decimal" required /></label>
+                <button type="submit" class="gps-primary">Save allowance</button>
+                <p class="gps-note">Widens each route's estimated litres to cover traffic, idling and load. Diesel prices come from DOE's weekly Metro Manila price monitoring and update automatically.</p>
               </form>
               <form id="device-form" class="gps-form">
                 <h3>Phone assignment and credential</h3>

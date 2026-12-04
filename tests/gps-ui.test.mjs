@@ -28,7 +28,7 @@ async function page(t, options = {}) {
   window.Date.now = () => now;
   const tables = { profiles: [{ id: 'staff-user', role: options.role ?? 'admin' }],
     trucks: [{ ...truck }], gps_devices: [{ ...device }], drivers: [{ id: 9, employee_id: 'D-9', first_name: 'Existing', last_name: 'Driver', employment_status: 'active' }],
-    gps_truck_status: [{ ...current }], ...options.tables };
+    gps_truck_status: [{ ...current }], fuel_settings: [{ id: true, usage_margin_pct: 15 }], ...options.tables };
   const requests = [], calls = [], timeouts = new Map();
   let timerId = 0;
   window.setTimeout = (fn, delay) => { timeouts.set(++timerId, { fn, delay }); return timerId; };
@@ -61,6 +61,10 @@ async function page(t, options = {}) {
       };
       return query;
     },
+    functions: { async invoke(name, args) {
+      calls.push({ name: `function:${name}`, args: structuredClone(args) });
+      return options.invoke ? options.invoke(name, args) : { data: { status: 'current' }, error: null };
+    } },
     async rpc(name, args) {
       calls.push({ name, args: structuredClone(args) });
       if (options.rpc) return options.rpc(name, args, tables);
@@ -368,3 +372,75 @@ test('fuel estimate without a rate shows distance and a setup hint', async t => 
   assert.match(fuel, /fuel consumption rate/i);
   assert.doesNotMatch(fuel, /Estimated fuel/);
 });
+
+const routeData = { data: { points: [point(1, '03:00:00')], total_count: 1, next_offset: null, snapshot_id: 1, as_of: '2026-11-10T04:00:00Z' }, error: null };
+const priced = { distance_km: 100, fuel_rate_km_per_l: 5, estimated_liters: 20, liters_low: 17, liters_high: 23, usage_margin_pct: 15,
+  price_low: 78.2, price_high: 87.7, price_common: 84, price_week_start: '2026-11-24', price_week_end: '2026-11-30',
+  price_source_url: 'https://d24qbtp4vooyzi.cloudfront.net/api/media/file/report.pdf', price_stale: false,
+  cost_low: 1329.4, cost_high: 2017.1, cost_typical: 1680 };
+
+test('route shows an expected litres range and diesel cost range from DOE prices', async t => {
+  const p = await page(t, { rpc: async name => name === 'gps_fuel_estimate' ? { data: priced, error: null } : routeData });
+  p.fill('route-truck', '1'); p.fill('route-date', '2026-11-25'); p.submit('route-form'); await settle();
+  const fuel = p.doc.querySelector('#fuel-summary');
+  assert.match(fuel.textContent, /Expected fuel: 17–23 L \(about 20 L\) for 100 km at 5 km\/L, allowing ±15%/);
+  assert.match(fuel.textContent, /Expected diesel cost: ₱1,329–₱2,017 \(typical ₱1,680 at ₱84\.00\/L\)/);
+  assert.match(fuel.textContent, /Metro Manila diesel ₱78\.20–₱87\.70\/L, DOE price monitoring for Nov 24–30, 2026/);
+  const link = fuel.querySelector('a');
+  assert.equal(link.href, priced.price_source_url);
+  assert.equal(link.rel, 'noopener noreferrer');
+  assert.ok(!p.calls.some(call => call.name === 'function:diesel-prices'), 'current prices need no DOE check');
+});
+
+test('out-of-date prices trigger one DOE check and the estimate reloads with the new week', async t => {
+  let estimates = 0;
+  const p = await page(t, {
+    rpc: async name => {
+      if (name !== 'gps_fuel_estimate') return routeData;
+      estimates++;
+      return { data: estimates === 1 ? { ...priced, price_stale: true }
+        : { ...priced, price_low: 76, price_high: 86, price_week_start: '2026-12-01', price_week_end: '2026-12-07' }, error: null };
+    },
+    invoke: async () => ({ data: { status: 'updated' }, error: null }),
+  });
+  p.fill('route-truck', '1'); p.fill('route-date', '2026-12-02'); p.submit('route-form'); await settle();
+  assert.equal(p.calls.filter(call => call.name === 'function:diesel-prices').length, 1);
+  assert.equal(estimates, 2);
+  assert.match(p.doc.querySelector('#fuel-summary').textContent, /₱76\.00–₱86\.00\/L, DOE price monitoring for Dec 1–7, 2026/);
+  p.fill('route-date', '2026-12-03'); p.submit('route-form'); await settle();
+  assert.equal(p.calls.filter(call => call.name === 'function:diesel-prices').length, 1, 'checked once per page visit');
+});
+
+test('if DOE cannot be reached the last known week is shown and labelled', async t => {
+  const p = await page(t, {
+    rpc: async name => name === 'gps_fuel_estimate' ? { data: { ...priced, price_stale: true }, error: null } : routeData,
+    invoke: async () => ({ data: null, error: { message: 'Could not read the latest DOE diesel prices' } }),
+  });
+  p.fill('route-truck', '1'); p.fill('route-date', '2026-12-02'); p.submit('route-form'); await settle();
+  const fuel = p.doc.querySelector('#fuel-summary').textContent;
+  assert.match(fuel, /Expected diesel cost: ₱1,329–₱2,017/);
+  assert.match(fuel, /could not be loaded yet; showing the latest available/);
+});
+
+test('without any DOE price only the litres range is shown', async t => {
+  const p = await page(t, { rpc: async name => name === 'gps_fuel_estimate'
+    ? { data: { ...priced, price_low: null, price_high: null, price_common: null, cost_low: null, cost_high: null, cost_typical: null, price_stale: false }, error: null }
+    : routeData });
+  p.fill('route-truck', '1'); p.fill('route-date', '2026-11-25'); p.submit('route-form'); await settle();
+  const fuel = p.doc.querySelector('#fuel-summary').textContent;
+  assert.match(fuel, /Expected fuel: 17–23 L/);
+  assert.doesNotMatch(fuel, /Expected diesel cost/);
+  assert.match(fuel, /not available yet/);
+});
+
+test('admin saves the fuel usage allowance and invalid values never reach the server', async t => {
+  const p = await page(t, { rpc: async () => ({ data: null, error: null }) });
+  assert.equal(p.doc.querySelector('#fuel-margin').value, '15');
+  p.fill('fuel-margin', '20'); p.submit('fuel-settings-form'); await settle();
+  assert.deepEqual(p.calls[0], { name: 'set_fuel_usage_margin', args: { p_pct: 20 } });
+  assert.match(p.doc.querySelector('#gps-admin-message').textContent, /allowance saved/i);
+  p.fill('fuel-margin', '75'); p.submit('fuel-settings-form'); await settle();
+  assert.equal(p.calls.length, 1);
+  assert.match(p.doc.querySelector('#gps-admin-message').textContent, /0 to 50/);
+});
+

@@ -3,3 +3,9 @@
 [functions.gps-ingest]
 verify_jwt = false
 entrypoint = "./functions/gps-ingest/index.ts"
+
+# diesel-prices is called by signed-in staff; the gateway checks their session
+# and the database confirms the staff role before DOE is contacted.
+[functions.diesel-prices]
+verify_jwt = true
+entrypoint = "./functions/diesel-prices/index.ts"

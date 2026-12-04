@@ -9,6 +9,9 @@
 .gps-note { color: #65716c; font-size: 12px; line-height: 1.7; margin: 12px 0; }
 .gps-fuel { color: #204735; font-weight: 600; font-size: 14px; line-height: 1.6; margin: 0 0 12px; padding: 12px 14px; border: 1px solid #cfe3d8; border-radius: 10px; background: #f2faf5; }
 .gps-fuel:empty { display: none; }
+.gps-fuel .gps-fuel-cost { font-size: 16px; margin-top: 4px; }
+.gps-fuel .gps-fuel-note { color: #4f5f58; font-weight: 400; font-size: 12px; margin-top: 4px; }
+.gps-fuel a { color: #204735; }
 .gps-table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid #e4ebe7; border-radius: 10px; }
 .gps-table-wrap .data-table { margin: 0; min-width: 680px; }
 .gps-table-wrap th { white-space: nowrap; }

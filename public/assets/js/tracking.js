@@ -67,7 +67,9 @@
       ui.allRows(() => client.from('trucks').select('*').order('plate_number')),
       ui.allRows(() => client.from('gps_devices').select('*').is('deleted_at', null).order('identifier')),
       ui.allRows(() => client.from('drivers').select('id,employee_id,first_name,last_name,employment_status').is('deleted_at', null).order('last_name')),
+      ui.allRows(() => client.from('fuel_settings').select('usage_margin_pct')),
     ]);
+    $('fuel-margin').value = result[3][0]?.usage_margin_pct ?? 15;
     [trucks, devices] = result;
     options($('truck-id'), trucks, row => `${row.plate_number} · ${row.name}${row.is_active ? '' : ' (disabled)'}`, 'Add a new truck');
     options($('route-truck'), trucks, row => `${row.plate_number} · ${row.name}`, 'Choose a truck');
@@ -123,6 +125,17 @@
       const { data, error } = await client.rpc('gps_save_truck', { p_truck: truck });
       if (error || !id(data)) throw new Error('Unknown save result');
     }, 'Truck saved. Disabling a truck prevents further uploads.');
+  });
+  $('fuel-settings-form').addEventListener('submit', event => {
+    event.preventDefault();
+    void mutate(async () => {
+      const margin = Number($('fuel-margin').value);
+      if ($('fuel-margin').value.trim() === '' || !Number.isFinite(margin) || margin < 0 || margin > 50) {
+        throw new ShownError('Enter a fuel usage allowance from 0 to 50 percent.');
+      }
+      const { error } = await client.rpc('set_fuel_usage_margin', { p_pct: margin });
+      if (error) throw new ShownError(error.message || 'Could not save the fuel usage allowance.');
+    }, 'Fuel usage allowance saved. Reload a route to see the new range.');
   });
   $('device-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -211,30 +224,85 @@ The phone stops uploading and leaves the phone list. Every route it recorded is 
   }
   $('route-truck').addEventListener('change', resetRoute); $('route-date').addEventListener('change', resetRoute);
   const format = value => Number(value).toLocaleString('en-PH', { maximumFractionDigits: 2 });
-  function renderFuel(data) {
+  const peso = value => `₱${Number(value).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+  const perLitre = value => `₱${Number(value).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const week = (start, end) => {
+    const day = value => new Date(`${value}T00:00:00Z`);
+    const a = day(start), b = day(end);
+    if (!Number.isFinite(a.getTime()) || !Number.isFinite(b.getTime())) return '';
+    const month = date => date.toLocaleString('en-PH', { month: 'short', timeZone: 'UTC' });
+    return a.getUTCMonth() === b.getUTCMonth()
+      ? `${month(a)} ${a.getUTCDate()}–${b.getUTCDate()}, ${b.getUTCFullYear()}`
+      : `${month(a)} ${a.getUTCDate()} – ${month(b)} ${b.getUTCDate()}, ${b.getUTCFullYear()}`;
+  };
+  const finite = value => value != null && value !== '' && Number.isFinite(Number(value));
+  let priceRefresh = null;
+  function renderFuel(data, refreshFailed = false) {
     const el = $('fuel-summary');
+    el.replaceChildren();
+    const line = (text, className) => { const div = document.createElement('div'); div.textContent = text; if (className) div.className = className; el.append(div); return div; };
     const km = Number(data.distance_km);
     const rate = data.fuel_rate_km_per_l == null ? null : Number(data.fuel_rate_km_per_l);
     const litres = data.estimated_liters == null ? null : Number(data.estimated_liters);
     if (!Number.isFinite(km) || km < 0 || (rate !== null && (!Number.isFinite(rate) || rate <= 0))
-      || (litres !== null && (!Number.isFinite(litres) || litres < 0))) { el.textContent = ''; return; }
+      || (litres !== null && (!Number.isFinite(litres) || litres < 0))) return;
     if (rate === null || litres === null) {
-      el.textContent = km > 0
-        ? `Recorded GPS distance: ${format(km)} km. Add a fuel consumption rate (km/L) to this truck to estimate fuel used.`
-        : 'No recorded GPS distance for this truck and Philippine date. Add a fuel consumption rate (km/L) to this truck to estimate fuel used.';
+      line(km > 0
+        ? `Recorded GPS distance: ${format(km)} km. Add a fuel consumption rate (km/L) to this truck to estimate fuel used and its cost.`
+        : 'No recorded GPS distance for this truck and Philippine date. Add a fuel consumption rate (km/L) to this truck to estimate fuel used and its cost.');
       return;
     }
-    el.textContent = `Estimated fuel: ${format(litres)} L over ${format(km)} km at ${format(rate)} km/L. Based on recorded GPS distance (fixes within 100 m accuracy); idling and gaps are not counted.`;
+    const margin = finite(data.usage_margin_pct) ? Number(data.usage_margin_pct) : null;
+    const ranged = finite(data.liters_low) && finite(data.liters_high) && Number(data.liters_low) <= Number(data.liters_high);
+    line(ranged
+      ? `Expected fuel: ${format(data.liters_low)}–${format(data.liters_high)} L (about ${format(litres)} L) for ${format(km)} km at ${format(rate)} km/L${margin !== null ? `, allowing ±${format(margin)}% for traffic, idling and load` : ''}.`
+      : `Estimated fuel: ${format(litres)} L over ${format(km)} km at ${format(rate)} km/L.`);
+    const priced = finite(data.price_low) && finite(data.price_high);
+    if (priced && finite(data.cost_low) && finite(data.cost_high)) {
+      line(`Expected diesel cost: ${peso(data.cost_low)}–${peso(data.cost_high)}${finite(data.cost_typical) ? ` (typical ${peso(data.cost_typical)} at ${perLitre(data.price_common)}/L)` : ''}.`, 'gps-fuel-cost');
+      const note = line(`Metro Manila diesel ${perLitre(data.price_low)}–${perLitre(data.price_high)}/L, DOE price monitoring for ${week(data.price_week_start, data.price_week_end)}`, 'gps-fuel-note');
+      if (typeof data.price_source_url === 'string' && /^https:\/\//.test(data.price_source_url)) {
+        note.append('. ');
+        const link = document.createElement('a');
+        link.href = data.price_source_url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'DOE report';
+        note.append(link);
+      }
+      note.append(data.price_stale ? `. ${refreshFailed ? 'This week’s DOE prices could not be loaded yet; showing the latest available.' : 'Checking for this week’s DOE prices…'}` : '.');
+    } else {
+      line(refreshFailed || !data.price_stale ? 'Diesel prices from DOE are not available yet, so no cost range can be shown.' : 'Loading diesel prices from DOE…', 'gps-fuel-note');
+    }
+    line('Based on recorded GPS distance (fixes within 100 m accuracy); gaps are not counted.', 'gps-fuel-note');
+  }
+  async function fuelEstimate(truckId, date) {
+    const { data, error } = await client.rpc('gps_fuel_estimate', { p_truck_id: truckId, p_date: date });
+    if (error || !data || typeof data !== 'object') throw new Error('Unknown fuel response');
+    return data;
+  }
+  function refreshPrices() {
+    if (!priceRefresh) {
+      priceRefresh = (async () => {
+        if (typeof client.functions?.invoke !== 'function') return false;
+        const { data, error } = await client.functions.invoke('diesel-prices', { method: 'POST', body: {} });
+        return !error && data?.status === 'updated';
+      })().catch(() => false);
+    }
+    return priceRefresh;
   }
   async function loadFuel(generation, chosen) {
     const truckId = id($('route-truck').value), date = $('route-date').value;
+    const current = () => generation === routeGeneration && chosen === selection();
+    let rendered = false;
     try {
-      const { data, error } = await client.rpc('gps_fuel_estimate', { p_truck_id: truckId, p_date: date });
-      if (generation !== routeGeneration || chosen !== selection()) return;
-      if (error || !data || typeof data !== 'object') throw new Error('Unknown fuel response');
-      renderFuel(data);
+      let data = await fuelEstimate(truckId, date);
+      if (!current()) return;
+      renderFuel(data); rendered = true;
+      if (!data.price_stale || data.fuel_rate_km_per_l == null) return;
+      const updated = await refreshPrices();
+      if (!current()) return;
+      if (updated) { data = await fuelEstimate(truckId, date); if (!current()) return; }
+      renderFuel(data, !updated);
     } catch {
-      if (generation === routeGeneration && chosen === selection()) $('fuel-summary').textContent = '';
+      if (current() && !rendered) $('fuel-summary').textContent = '';
     }
   }
   async function loadRoute(more) {
