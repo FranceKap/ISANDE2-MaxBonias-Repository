@@ -68,8 +68,10 @@
       ui.allRows(() => client.from('gps_devices').select('*').is('deleted_at', null).order('identifier')),
       ui.allRows(() => client.from('drivers').select('id,employee_id,first_name,last_name,employment_status').is('deleted_at', null).order('last_name')),
       ui.allRows(() => client.from('fuel_settings').select('usage_margin_pct')),
+      ui.allRows(() => client.from('diesel_prices').select('id,source,week_start,week_end,price_low,price_high,price_common').order('week_start', { ascending: false })),
     ]);
     $('fuel-margin').value = result[3][0]?.usage_margin_pct ?? 15;
+    renderPrices(result[4]);
     [trucks, devices] = result;
     options($('truck-id'), trucks, row => `${row.plate_number} · ${row.name}${row.is_active ? '' : ' (disabled)'}`, 'Add a new truck');
     options($('route-truck'), trucks, row => `${row.plate_number} · ${row.name}`, 'Choose a truck');
@@ -88,6 +90,52 @@
     }
     if (!devices.length) ui.empty($('device-body'), 5, 'No phones enrolled.');
     metadataReady = true;
+  }
+
+  const manilaToday = () => new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+  function renderPrices(rows) {
+    const body = $('diesel-price-body');
+    body.replaceChildren();
+    const sorted = [...rows].sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)) || (a.source === 'manual' ? -1 : 1));
+    for (const row of sorted.slice(0, 6)) {
+      const tr = document.createElement('tr');
+      ui.cell(tr, weekLabel(row.week_start, row.week_end));
+      ui.cell(tr, `${perLitre(row.price_low)} – ${perLitre(row.price_high)}`);
+      ui.cell(tr, row.price_common == null ? '—' : perLitre(row.price_common));
+      ui.cell(tr, row.source === 'manual' ? 'Set by admin' : 'DOE');
+      const action = ui.cell(tr, '');
+      if (row.source === 'manual') {
+        const remove = document.createElement('button');
+        remove.type = 'button'; remove.className = 'gps-danger'; remove.textContent = 'Remove';
+        remove.dataset.priceId = row.id;
+        remove.addEventListener('click', () => removePrice(row));
+        action.append(remove);
+      }
+      body.append(tr);
+    }
+    if (!sorted.length) ui.empty(body, 5, 'No diesel prices yet.');
+    if (!$('diesel-start').value) $('diesel-start').value = manilaToday();
+  }
+  function removePrice(row) {
+    if (!window.confirm(`Remove the diesel price you set for ${weekLabel(row.week_start, row.week_end)}?
+
+Routes in that week will use DOE prices again.`)) return;
+    void mutate(async () => {
+      const { error } = await client.rpc('delete_diesel_price', { p_id: Number(row.id) });
+      if (error) throw new ShownError(error.message || 'Could not remove the diesel price.');
+    }, 'Diesel price removed. Routes in that week use DOE prices again.');
+  }
+
+  function perLitre(value) { return `₱${Number(value).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
+  function weekLabel(start, end) {
+    const day = value => new Date(`${String(value).slice(0, 10)}T00:00:00Z`);
+    const a = day(start), b = day(end);
+    if (!Number.isFinite(a.getTime()) || !Number.isFinite(b.getTime())) return '';
+    const month = date => date.toLocaleString('en-PH', { month: 'short', timeZone: 'UTC' });
+    if (a.getUTCFullYear() !== b.getUTCFullYear()) return `${month(a)} ${a.getUTCDate()}, ${a.getUTCFullYear()} – ${month(b)} ${b.getUTCDate()}, ${b.getUTCFullYear()}`;
+    return a.getUTCMonth() === b.getUTCMonth()
+      ? `${month(a)} ${a.getUTCDate()}–${b.getUTCDate()}, ${b.getUTCFullYear()}`
+      : `${month(a)} ${a.getUTCDate()} – ${month(b)} ${b.getUTCDate()}, ${b.getUTCFullYear()}`;
   }
 
   class ShownError extends Error {}
@@ -136,6 +184,25 @@
       const { error } = await client.rpc('set_fuel_usage_margin', { p_pct: margin });
       if (error) throw new ShownError(error.message || 'Could not save the fuel usage allowance.');
     }, 'Fuel usage allowance saved. Reload a route to see the new range.');
+  });
+  $('diesel-price-form').addEventListener('submit', event => {
+    event.preventDefault();
+    void mutate(async () => {
+      const value = field => $(field).value.trim();
+      const low = Number(value('diesel-low')), high = Number(value('diesel-high'));
+      const common = value('diesel-common') === '' ? null : Number(value('diesel-common'));
+      const start = value('diesel-start');
+      const valid = n => Number.isFinite(n) && n > 0 && n < 300;
+      if (value('diesel-low') === '' || value('diesel-high') === '' || !valid(low) || !valid(high) || low > high) {
+        throw new ShownError('Enter a lowest and highest diesel price per litre, with the lowest not above the highest.');
+      }
+      if (common !== null && (!valid(common) || common < low || common > high)) {
+        throw new ShownError('The typical price must be between the lowest and highest price.');
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) throw new ShownError('Choose the date the price applies from.');
+      const { error } = await client.rpc('set_diesel_price', { p_price: { price_low: low, price_high: high, price_common: common, week_start: start } });
+      if (error) throw new ShownError(error.message || 'Could not save the diesel price.');
+    }, 'Diesel price saved. Routes from its start date use it instead of DOE prices.');
   });
   $('device-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -225,16 +292,7 @@ The phone stops uploading and leaves the phone list. Every route it recorded is 
   $('route-truck').addEventListener('change', resetRoute); $('route-date').addEventListener('change', resetRoute);
   const format = value => Number(value).toLocaleString('en-PH', { maximumFractionDigits: 2 });
   const peso = value => `₱${Number(value).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-  const perLitre = value => `₱${Number(value).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const week = (start, end) => {
-    const day = value => new Date(`${value}T00:00:00Z`);
-    const a = day(start), b = day(end);
-    if (!Number.isFinite(a.getTime()) || !Number.isFinite(b.getTime())) return '';
-    const month = date => date.toLocaleString('en-PH', { month: 'short', timeZone: 'UTC' });
-    return a.getUTCMonth() === b.getUTCMonth()
-      ? `${month(a)} ${a.getUTCDate()}–${b.getUTCDate()}, ${b.getUTCFullYear()}`
-      : `${month(a)} ${a.getUTCDate()} – ${month(b)} ${b.getUTCDate()}, ${b.getUTCFullYear()}`;
-  };
+
   const finite = value => value != null && value !== '' && Number.isFinite(Number(value));
   let priceRefresh = null;
   function renderFuel(data, refreshFailed = false) {
@@ -260,7 +318,10 @@ The phone stops uploading and leaves the phone list. Every route it recorded is 
     const priced = finite(data.price_low) && finite(data.price_high);
     if (priced && finite(data.cost_low) && finite(data.cost_high)) {
       line(`Expected diesel cost: ${peso(data.cost_low)}–${peso(data.cost_high)}${finite(data.cost_typical) ? ` (typical ${peso(data.cost_typical)} at ${perLitre(data.price_common)}/L)` : ''}.`, 'gps-fuel-cost');
-      const note = line(`Metro Manila diesel ${perLitre(data.price_low)}–${perLitre(data.price_high)}/L, DOE price monitoring for ${week(data.price_week_start, data.price_week_end)}`, 'gps-fuel-note');
+      const manual = data.price_source === 'manual';
+      const note = line(manual
+        ? `Diesel ${perLitre(data.price_low)}–${perLitre(data.price_high)}/L, set by an admin for ${weekLabel(data.price_week_start, data.price_week_end)}`
+        : `Metro Manila diesel ${perLitre(data.price_low)}–${perLitre(data.price_high)}/L, DOE price monitoring for ${weekLabel(data.price_week_start, data.price_week_end)}`, 'gps-fuel-note');
       if (typeof data.price_source_url === 'string' && /^https:\/\//.test(data.price_source_url)) {
         note.append('. ');
         const link = document.createElement('a');

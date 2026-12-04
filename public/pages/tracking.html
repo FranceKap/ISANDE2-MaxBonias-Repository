@@ -139,7 +139,17 @@
                 <h3>Fuel estimate</h3>
                 <label>Fuel usage allowance (± %)<input id="fuel-margin" type="number" min="0" max="50" step="0.5" inputmode="decimal" required /></label>
                 <button type="submit" class="gps-primary">Save allowance</button>
-                <p class="gps-note">Widens each route's estimated litres to cover traffic, idling and load. Diesel prices come from DOE's weekly Metro Manila price monitoring and update automatically.</p>
+                <p class="gps-note">Widens each route's estimated litres to cover traffic, idling and load.</p>
+              </form>
+              <form id="diesel-price-form" class="gps-form">
+                <h3>Diesel price (₱ per litre)</h3>
+                <label>Lowest price<input id="diesel-low" type="number" min="1" max="299" step="0.01" inputmode="decimal" required /></label>
+                <label>Highest price<input id="diesel-high" type="number" min="1" max="299" step="0.01" inputmode="decimal" required /></label>
+                <label>Typical price (optional)<input id="diesel-common" type="number" min="1" max="299" step="0.01" inputmode="decimal" /></label>
+                <label>Applies for 7 days from<input id="diesel-start" type="date" required /></label>
+                <button type="submit" class="gps-primary">Save diesel price</button>
+                <p class="gps-note">Prices update automatically each week from DOE's Metro Manila price monitoring. A price you save here is used instead, from its start date until a newer price begins. Remove it to go back to DOE prices.</p>
+                <div class="gps-table-wrap"><table class="data-table"><caption class="gps-sr-only">Recent diesel prices</caption><thead><tr><th>Week</th><th>Price range</th><th>Typical</th><th>Source</th><th></th></tr></thead><tbody id="diesel-price-body"></tbody></table></div>
               </form>
               <form id="device-form" class="gps-form">
                 <h3>Phone assignment and credential</h3>

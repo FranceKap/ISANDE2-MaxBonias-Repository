@@ -28,7 +28,8 @@ async function page(t, options = {}) {
   window.Date.now = () => now;
   const tables = { profiles: [{ id: 'staff-user', role: options.role ?? 'admin' }],
     trucks: [{ ...truck }], gps_devices: [{ ...device }], drivers: [{ id: 9, employee_id: 'D-9', first_name: 'Existing', last_name: 'Driver', employment_status: 'active' }],
-    gps_truck_status: [{ ...current }], fuel_settings: [{ id: true, usage_margin_pct: 15 }], ...options.tables };
+    gps_truck_status: [{ ...current }], fuel_settings: [{ id: true, usage_margin_pct: 15 }],
+    diesel_prices: [{ id: 1, source: 'doe', week_start: '2026-11-24', week_end: '2026-11-30', price_low: 78.2, price_high: 87.7, price_common: 84 }], ...options.tables };
   const requests = [], calls = [], timeouts = new Map();
   let timerId = 0;
   window.setTimeout = (fn, delay) => { timeouts.set(++timerId, { fn, delay }); return timerId; };
@@ -442,5 +443,42 @@ test('admin saves the fuel usage allowance and invalid values never reach the se
   p.fill('fuel-margin', '75'); p.submit('fuel-settings-form'); await settle();
   assert.equal(p.calls.length, 1);
   assert.match(p.doc.querySelector('#gps-admin-message').textContent, /0 to 50/);
+});
+
+test('admin sets a diesel price, sees recent prices and can remove a manual one', async t => {
+  const p = await page(t, {
+    rpc: async () => ({ data: 5, error: null }),
+    tables: { diesel_prices: [
+      { id: 1, source: 'doe', week_start: '2026-11-24', week_end: '2026-11-30', price_low: 78.2, price_high: 87.7, price_common: 84 },
+      { id: 2, source: 'manual', week_start: '2026-12-01', week_end: '2026-12-07', price_low: 80, price_high: 85, price_common: null },
+    ] },
+  });
+  const rows = [...p.doc.querySelectorAll('#diesel-price-body tr')].map(tr => tr.textContent);
+  assert.match(rows[0], /Dec 1–7, 2026.*₱80\.00 – ₱85\.00.*—.*Set by admin.*Remove/);
+  assert.match(rows[1], /Nov 24–30, 2026.*₱78\.20 – ₱87\.70.*₱84\.00.*DOE/);
+  assert.doesNotMatch(rows[1], /Remove/);
+  assert.match(p.doc.querySelector('#diesel-start').value, /^\d{4}-\d{2}-\d{2}$/);
+
+  p.fill('diesel-low', '79.5'); p.fill('diesel-high', '86'); p.fill('diesel-common', '83'); p.fill('diesel-start', '2026-12-08');
+  p.submit('diesel-price-form'); await settle();
+  assert.deepEqual(p.calls[0], { name: 'set_diesel_price', args: { p_price: { price_low: 79.5, price_high: 86, price_common: 83, week_start: '2026-12-08' } } });
+  assert.match(p.doc.querySelector('#gps-admin-message').textContent, /Diesel price saved/);
+
+  p.fill('diesel-low', '90'); p.fill('diesel-high', '80'); p.submit('diesel-price-form'); await settle();
+  assert.equal(p.calls.length, 1, 'an invalid range never reaches the server');
+  assert.match(p.doc.querySelector('#gps-admin-message').textContent, /lowest not above the highest/);
+
+  p.window.confirm = () => true;
+  p.doc.querySelector('#diesel-price-body button').click(); await settle();
+  assert.deepEqual(p.calls[1], { name: 'delete_diesel_price', args: { p_id: 2 } });
+});
+
+test('a route priced with an admin-set price says so', async t => {
+  const p = await page(t, { rpc: async name => name === 'gps_fuel_estimate'
+    ? { data: { ...priced, price_source: 'manual', price_source_url: null, price_low: 80, price_high: 85 }, error: null } : routeData });
+  p.fill('route-truck', '1'); p.fill('route-date', '2026-11-25'); p.submit('route-form'); await settle();
+  const fuel = p.doc.querySelector('#fuel-summary');
+  assert.match(fuel.textContent, /Diesel ₱80\.00–₱85\.00\/L, set by an admin for Nov 24–30, 2026/);
+  assert.equal(fuel.querySelector('a'), null);
 });
 

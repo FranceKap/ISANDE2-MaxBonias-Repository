@@ -6,6 +6,7 @@
   const names = {
     drivers: 'Driver', trips: 'Trip', payroll_periods: 'Payroll period', payroll_records: 'Payroll record',
     cash_advances: 'Cash advance', driver_pay_policies: 'Pay rate', trucks: 'Truck', gps_devices: 'GPS phone', profiles: 'Staff access',
+    diesel_prices: 'Diesel price', fuel_settings: 'Fuel settings',
   };
   const actions = { insert: ['Added', 'success'], update: ['Changed', 'info'], delete: ['Deleted', 'danger'] };
   const hidden = new Set(['payment_version', 'source_fingerprint', 'entry_key', 'updated_at', 'created_at']);
@@ -24,7 +25,8 @@
     const pick = ['outcome', 'employee_id', 'first_name', 'last_name', 'trip_date', 'origin', 'destination', 'status', 'amount', 'date_given',
       'start_date', 'end_date', 'net_pay', 'effective_from', 'hourly_rate', 'plate_number', 'name', 'identifier', 'label', 'username', 'role', 'active',
       'trip_count', 'distance_km', 'license_number', 'gender', 'date_of_hire', 'birth_date', 'license_expiry',
-      'truck_plate', 'driver_name', 'position_count', 'first_fix_at', 'last_fix_at'];
+      'truck_plate', 'driver_name', 'position_count', 'first_fix_at', 'last_fix_at',
+      'source', 'week_start', 'week_end', 'price_low', 'price_high', 'price_common', 'usage_margin_pct'];
     return pick.filter(key => key in changes).map(key => `${label(key)}: ${key.endsWith('_at') && changes[key] ? when(changes[key]) : show(changes[key])}`);
   }
 

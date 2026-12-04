@@ -113,7 +113,8 @@ before(async () => {
   db = await database({ extensions: { pgcrypto } });
   try {
     for (const name of ['20261122100000_staff_access.sql', '20261122130000_audit_log_and_realtime.sql', '20261110104936_truck_gps.sql',
-      '20261122120000_trip_trucks.sql', '20261204160000_fuel_consumption.sql', '20261206090000_diesel_price_estimates.sql']) {
+      '20261122120000_trip_trucks.sql', '20261204160000_fuel_consumption.sql', '20261206090000_diesel_price_estimates.sql',
+      '20261206100000_manual_diesel_prices.sql']) {
       await db.exec(await migration(name));
     }
   } catch (error) { await db?.close(); db = null; throw new Error(error.message); }
@@ -122,7 +123,7 @@ after(async () => { await db?.close(); });
 beforeEach(async () => {
   await db.exec(`truncate public.gps_positions, public.gps_latest_positions, private.gps_device_secrets, private.gps_rate_limits,
     public.gps_assignments, public.gps_devices, public.trucks, private.diesel_price_checks restart identity cascade;
-    delete from public.diesel_prices where week_start <> '2026-11-24';
+    delete from public.diesel_prices where week_start <> '2026-11-24' or source = 'manual';
     update public.fuel_settings set usage_margin_pct = 15;`);
 });
 
@@ -231,3 +232,64 @@ test('only the service role can store DOE prices, and a week is stored once', as
   await assert.rejects(db.query(`insert into public.diesel_prices (week_start, week_end, price_low, price_high, price_common, source_url)
     values ('2026-12-08','2026-12-14',90,80,85,'https://x.test/b.pdf')`), /check/);
 });
+
+test('an admin-set diesel price is used instead of DOE from its start date, and can be removed', async () => {
+  const truck = await truckWithRoute(5);
+  const id = (await call('select public.set_diesel_price($1::jsonb) as id',
+    [JSON.stringify({ price_low: 70, price_high: 75, price_common: 72.5, week_start: '2026-11-24' })])).rows[0].id;
+  let r = await estimate(truck, '2026-11-25');
+  assert.equal(r.price_source, 'manual', 'manual wins over DOE for the same week');
+  assert.deepEqual([Number(r.price_low), Number(r.price_high), Number(r.price_common)], [70, 75, 72.5]);
+  assert.equal(r.price_week_end, '2026-11-30', 'covers seven days');
+  assert.equal(Number(r.cost_low), Math.round(Number(r.liters_low) * 70 * 100) / 100);
+
+  await call('select public.set_diesel_price($1::jsonb)', [JSON.stringify({ price_low: 71, price_high: 76, week_start: '2026-11-24' })]);
+  r = await estimate(truck, '2026-11-25');
+  assert.equal(Number(r.price_low), 71, 'saving the same start date edits the price');
+  assert.equal(r.price_common, null);
+  assert.equal(r.cost_typical, null);
+  assert.equal((await db.query(`select count(*)::int n from public.diesel_prices where source='manual'`)).rows[0].n, 1);
+
+  const doe = (await db.query(`select id from public.diesel_prices where source='doe'`)).rows[0].id;
+  await assert.rejects(call('select public.delete_diesel_price($1)', [doe]), /set by an admin/);
+  await call('select public.delete_diesel_price($1)', [id]);
+  r = await estimate(truck, '2026-11-25');
+  assert.equal(r.price_source, 'doe', 'back to DOE prices');
+  assert.equal(Number(r.price_low), 78.2);
+
+  const audit = (await db.query(`select action from public.audit_log where table_name='diesel_prices' and record_id=$1 order by id`, [String(id)])).rows;
+  assert.deepEqual(audit.map(row => row.action), ['insert', 'update', 'delete'], 'every manual price change is audited');
+});
+
+test('a manual price covering today stops the DOE check', async () => {
+  assert.equal((await call('select public.diesel_price_check_due() as due')).rows[0].due, true);
+  await db.exec('truncate private.diesel_price_checks');
+  await call('select public.set_diesel_price($1::jsonb)', [JSON.stringify({ price_low: 80, price_high: 85 })]);
+  assert.equal((await call('select public.diesel_price_check_due() as due')).rows[0].due, false);
+});
+
+test('manual diesel prices are validated and limited to admins', async () => {
+  const set = (price, user) => call('select public.set_diesel_price($1::jsonb)', [JSON.stringify(price)], user);
+  await assert.rejects(set({ price_low: 90, price_high: 80 }), /lowest not above the highest/);
+  await assert.rejects(set({ price_low: 0, price_high: 80 }), /lowest not above the highest/);
+  await assert.rejects(set({ price_low: 80, price_high: 90, price_common: 95 }), /between the lowest and highest/);
+  await assert.rejects(set({ price_low: 'abc', price_high: 90 }), /peso amounts/);
+  await assert.rejects(set({ price_low: 80, price_high: 90, week_start: '2020-01-01' }), /within the past year/);
+  await db.exec(`insert into public.profiles (id, username, role) values ('${outsiderId}', 'mgr', 'manager') on conflict (id) do update set role = 'manager'`);
+  try {
+    await assert.rejects(set({ price_low: 80, price_high: 90 }, outsiderId), /Only an admin/);
+    await assert.rejects(call('select public.delete_diesel_price(1)', [], outsiderId), /Only an admin/);
+  } finally { await db.exec(`delete from public.profiles where id='${outsiderId}'`); }
+});
+
+test('DOE reports still save alongside manual prices for the same week', async () => {
+  await call('select public.set_diesel_price($1::jsonb)', [JSON.stringify({ price_low: 80, price_high: 85, week_start: '2026-12-01' })]);
+  await db.exec('set role service_role');
+  try {
+    const saved = (await db.query('select public.diesel_price_save($1::jsonb) as saved', [JSON.stringify({ week_start: '2026-12-01', week_end: '2026-12-07',
+      price_low: 76.5, price_high: 86.1, price_common: 82.3, source_url: 'https://d24qbtp4vooyzi.cloudfront.net/api/media/file/dec-b.pdf' })])).rows[0].saved;
+    assert.equal(saved, true);
+  } finally { await db.exec('reset role'); }
+  assert.deepEqual((await db.query(`select source from public.diesel_prices where week_start='2026-12-01' order by source`)).rows.map(r => r.source), ['doe', 'manual']);
+});
+
