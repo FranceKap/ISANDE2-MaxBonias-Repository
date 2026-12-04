@@ -12,6 +12,8 @@ before(async () => {
     await db.exec(await migration('20261110104936_truck_gps.sql'));
     await db.exec(await migration('20261122090000_admin_manage_records.sql'));
     await db.exec(await migration('20261122120000_trip_trucks.sql'));
+    await db.exec(await migration('20261122130000_audit_log_and_realtime.sql'));
+    await db.exec(await migration('20261204170000_driver_deletion.sql'));
   } catch (error) { await db.close(); db = null; throw new Error(error.message); }
 });
 after(async () => { await db?.close(); });
@@ -53,8 +55,8 @@ test('save_driver rejects invalid input with readable messages', async () => {
   await assert.rejects(saveDriver(valid, outsiderId), /staff profile/);
 });
 
-test('a driver without history can be deleted by an admin only', async () => {
-  const id = await saveDriver(valid);
+test('an inactive driver can be archived by an admin only', async () => {
+  const id = await saveDriver({ ...valid, employment_status: 'inactive' });
   await db.exec(`insert into public.profiles (id, username, role) values ('${outsiderId}', 'finance', 'finance')`);
   try {
     await assert.rejects(call('select public.delete_driver($1)', [id], outsiderId), /Only an admin/);
@@ -62,10 +64,12 @@ test('a driver without history can be deleted by an admin only', async () => {
     await db.exec(`delete from public.profiles where id='${outsiderId}'`);
   }
   await call('select public.delete_driver($1)', [id], staffId);
-  assert.equal((await call('select count(*)::int n from public.drivers where id=$1', [id])).rows[0].n, 0);
+  const row = (await call('select deleted_at from public.drivers where id=$1', [id])).rows[0];
+  assert.ok(row.deleted_at, 'driver is soft-deleted with a deleted_at stamp');
+  assert.equal((await call('select count(*)::int n from public.drivers where id=$1', [id])).rows[0].n, 1);
 });
 
-test('a driver with trips cannot be deleted and keeps the trips', async () => {
+test('an active driver cannot be archived and keeps their trips', async () => {
   await save(db, { driver_id: 1 });
   await assert.rejects(call('select public.delete_driver(1)'), /Set their status to Inactive/);
   assert.equal((await call('select count(*)::int n from public.trips where driver_id=1')).rows[0].n, 1);

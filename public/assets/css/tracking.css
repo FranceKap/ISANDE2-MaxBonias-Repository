@@ -7,6 +7,8 @@
 .gps-panel .panel-subtitle { line-height: 1.6; margin: 0 0 16px; }
 .gps-map { height: 310px; border: 1px solid #dfe6e4; border-radius: 12px; background: #edf2f0; z-index: 0; }
 .gps-note { color: #65716c; font-size: 12px; line-height: 1.7; margin: 12px 0; }
+.gps-fuel { color: #204735; font-weight: 600; font-size: 14px; line-height: 1.6; margin: 0 0 12px; padding: 12px 14px; border: 1px solid #cfe3d8; border-radius: 10px; background: #f2faf5; }
+.gps-fuel:empty { display: none; }
 .gps-table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid #e4ebe7; border-radius: 10px; }
 .gps-table-wrap .data-table { margin: 0; min-width: 680px; }
 .gps-table-wrap th { white-space: nowrap; }

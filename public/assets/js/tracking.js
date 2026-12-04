@@ -47,6 +47,7 @@
     const row = trucks.find(row => String(row.id) === $('truck-id').value);
     $('truck-plate').value = row?.plate_number ?? '';
     $('truck-name').value = row?.name ?? '';
+    $('truck-fuel-rate').value = row?.fuel_rate_km_per_l ?? '';
     $('truck-active').checked = row ? row.is_active === true : true;
   }
   function populateDevice() {
@@ -65,7 +66,7 @@
     const result = await Promise.all([
       ui.allRows(() => client.from('trucks').select('*').order('plate_number')),
       ui.allRows(() => client.from('gps_devices').select('*').order('identifier')),
-      ui.allRows(() => client.from('drivers').select('id,employee_id,first_name,last_name,employment_status').order('last_name')),
+      ui.allRows(() => client.from('drivers').select('id,employee_id,first_name,last_name,employment_status').is('deleted_at', null).order('last_name')),
     ]);
     [trucks, devices] = result;
     options($('truck-id'), trucks, row => `${row.plate_number} · ${row.name}${row.is_active ? '' : ' (disabled)'}`, 'Add a new truck');
@@ -112,6 +113,12 @@
     void mutate(async () => {
       const truck = { plate_number: $('truck-plate').value.trim().toUpperCase(), name: $('truck-name').value.trim(), is_active: $('truck-active').checked };
       if ($('truck-id').value) truck.id = id($('truck-id').value);
+      const fuelRaw = $('truck-fuel-rate').value.trim();
+      if (fuelRaw !== '') {
+        const fuelRate = Number(fuelRaw);
+        if (!Number.isFinite(fuelRate) || fuelRate <= 0 || fuelRate > 100) throw new Error('Invalid form');
+        truck.fuel_rate_km_per_l = fuelRate;
+      }
       if (!truck.plate_number || !truck.name || (truck.id !== undefined && !truck.id)) throw new Error('Invalid form');
       const { data, error } = await client.rpc('gps_save_truck', { p_truck: truck });
       if (error || !id(data)) throw new Error('Unknown save result');
@@ -127,7 +134,13 @@
       if ($('device-id').value) device.device_id = id($('device-id').value);
       if (!device.identifier || !device.truck_id || (device.device_id !== undefined && !device.device_id)) throw new Error('Invalid form');
       const { data, error } = await client.rpc('gps_pair_device', { p_device: device });
-      if (error || !data || !id(data.device_id) || !id(data.epoch_id)) throw new Error('Unknown pairing result');
+      if (error) {
+        const detail = String(error.message ?? '');
+        throw new ShownError(/[a-f0-9]{64}/i.test(detail)
+          ? 'Pairing failed. Reload to review the phone list; rotate the credential if the URL did not appear.'
+          : detail || 'Pairing failed. Check the phone identifier, label and truck, then try again.');
+      }
+      if (!data || !id(data.device_id) || !id(data.epoch_id)) throw new Error('Unknown pairing result');
       const url = gps.serverURL(client.supabaseUrl, data.token);
       if (document.hidden || generation !== secretGeneration) throw new Error('Page hidden during pairing');
       $('device-server-url').value = url;
@@ -193,9 +206,36 @@ This cannot be undone. Phones that have reported locations cannot be deleted; di
     routeGeneration++; routeBusy = false; routePoints = []; routeTotal = 0; nextOffset = null; loadedSelection = ''; routeSnapshot = null; routeAsOf = null;
     $('route-body').replaceChildren(); routeMap.route([]); $('route-more').hidden = true;
     $('route-load').disabled = false; ui.message($('route-message'), 'Choose a truck and Philippine date, then load its recorded route.');
-    $('route-summary').textContent = '';
+    $('route-summary').textContent = ''; $('fuel-summary').textContent = '';
   }
   $('route-truck').addEventListener('change', resetRoute); $('route-date').addEventListener('change', resetRoute);
+  const format = value => Number(value).toLocaleString('en-PH', { maximumFractionDigits: 2 });
+  function renderFuel(data) {
+    const el = $('fuel-summary');
+    const km = Number(data.distance_km);
+    const rate = data.fuel_rate_km_per_l == null ? null : Number(data.fuel_rate_km_per_l);
+    const litres = data.estimated_liters == null ? null : Number(data.estimated_liters);
+    if (!Number.isFinite(km) || km < 0 || (rate !== null && (!Number.isFinite(rate) || rate <= 0))
+      || (litres !== null && (!Number.isFinite(litres) || litres < 0))) { el.textContent = ''; return; }
+    if (rate === null || litres === null) {
+      el.textContent = km > 0
+        ? `Recorded GPS distance: ${format(km)} km. Add a fuel consumption rate (km/L) to this truck to estimate fuel used.`
+        : 'No recorded GPS distance for this truck and Philippine date. Add a fuel consumption rate (km/L) to this truck to estimate fuel used.';
+      return;
+    }
+    el.textContent = `Estimated fuel: ${format(litres)} L over ${format(km)} km at ${format(rate)} km/L. Based on recorded GPS distance (fixes within 100 m accuracy); idling and gaps are not counted.`;
+  }
+  async function loadFuel(generation, chosen) {
+    const truckId = id($('route-truck').value), date = $('route-date').value;
+    try {
+      const { data, error } = await client.rpc('gps_fuel_estimate', { p_truck_id: truckId, p_date: date });
+      if (generation !== routeGeneration || chosen !== selection()) return;
+      if (error || !data || typeof data !== 'object') throw new Error('Unknown fuel response');
+      renderFuel(data);
+    } catch {
+      if (generation === routeGeneration && chosen === selection()) $('fuel-summary').textContent = '';
+    }
+  }
   async function loadRoute(more) {
     if (!client || routeBusy || (more && (nextOffset === null || loadedSelection !== selection()))) return;
     const truckId = id($('route-truck').value), date = $('route-date').value;
@@ -223,6 +263,7 @@ This cannot be undone. Phones that have reported locations cannot be deleted; di
       if (combined.some((point, index) => index && Date.parse(point.recorded_at) < Date.parse(combined[index - 1].recorded_at))) throw new Error('Unordered route');
       routePoints = combined; routeTotal = data.total_count; nextOffset = data.next_offset; loadedSelection = chosen; routeSnapshot = data.snapshot_id; routeAsOf = data.as_of;
       renderRoute(); ui.message($('route-message'), 'Recorded fixes only. Gaps are not joined; GPS is not evidence of work or payroll distance.');
+      if (!more) void loadFuel(generation, chosen);
     } catch {
       if (generation === routeGeneration && chosen === selection()) ui.message($('route-message'), 'Could not load the route. Any partial points remain below; retry or reload the route.', true);
     } finally {

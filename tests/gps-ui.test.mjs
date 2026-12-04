@@ -45,6 +45,7 @@ async function page(t, options = {}) {
       const filters = [];
       const query = {
         select() { return query; }, eq(key, value) { filters.push([key, value]); return query; },
+        is(key, value) { filters.push([key, value]); return query; },
         order() { return query; }, range(a, b) { start = a; end = b; return query; },
         maybeSingle() { single = true; return query; },
         async then(resolve, reject) {
@@ -53,7 +54,7 @@ async function page(t, options = {}) {
             const override = await options.read?.(table, requests);
             if (override) return resolve(override);
             if (!(table in tables)) throw new Error(`Unexpected service table: ${table}`);
-            const rows = tables[table].filter(row => filters.every(([key, value]) => row[key] === value)).slice(start, end + 1);
+            const rows = tables[table].filter(row => filters.every(([key, value]) => value === null ? row[key] == null : row[key] === value)).slice(start, end + 1);
             return resolve({ data: single ? rows[0] ?? null : structuredClone(rows), error: null });
           } catch (error) { return reject(error); }
         },
@@ -67,6 +68,7 @@ async function page(t, options = {}) {
       if (name === 'gps_save_truck') return { data: 1, error: null };
       if (name === 'gps_disable_device') return { data: null, error: null };
       if (name === 'gps_get_route') return { data: { points: [], total_count: 0, next_offset: null, snapshot_id: 0, as_of: '2026-11-10T04:00:00Z' }, error: null };
+      if (name === 'gps_fuel_estimate') return { data: { distance_km: 0, fuel_rate_km_per_l: null, estimated_liters: null }, error: null };
       throw new Error(`Unexpected service RPC: ${name}`);
     },
   };
@@ -198,6 +200,7 @@ test('unknown truck result is not reported as a confirmed save', async t => {
 
 test('history requests Philippine date with explicit load-more pagination and gap indication', async t => {
   const p = await page(t, { rpc: async (name, args) => {
+    if (name === 'gps_fuel_estimate') return { data: { distance_km: 2.22, fuel_rate_km_per_l: 5, estimated_liters: 0.44 }, error: null };
     assert.equal(name, 'gps_get_route');
     return { data: args.p_offset === 0
       ? { points: [point(1, '03:00:00'), point(2, '03:01:00')], total_count: 3, next_offset: 2, snapshot_id: 3, as_of: '2026-11-10T04:00:00Z' }
@@ -205,12 +208,13 @@ test('history requests Philippine date with explicit load-more pagination and ga
   } });
   p.fill('route-truck', '1'); p.fill('route-date', '2026-11-10'); p.submit('route-form'); await settle();
   assert.deepEqual(p.calls[0], { name: 'gps_get_route', args: { p_truck_id: 1, p_date: '2026-11-10', p_offset: 0 } });
+  assert.deepEqual(p.calls[1], { name: 'gps_fuel_estimate', args: { p_truck_id: 1, p_date: '2026-11-10' } });
   assert.match(p.doc.querySelector('#route-summary').textContent, /partial.*2.*3/i);
   assert.equal(p.doc.querySelectorAll('#route-body tr').length, 2);
   p.click('route-more'); await settle();
-  assert.equal(p.calls[1].args.p_offset, 2);
-  assert.equal(p.calls[1].args.p_snapshot_id, 3);
-  assert.equal(p.calls[1].args.p_as_of, '2026-11-10T04:00:00Z');
+  assert.equal(p.calls[2].args.p_offset, 2);
+  assert.equal(p.calls[2].args.p_snapshot_id, 3);
+  assert.equal(p.calls[2].args.p_as_of, '2026-11-10T04:00:00Z');
   assert.equal(p.doc.querySelectorAll('#route-body tr').length, 3);
   assert.match(p.doc.querySelector('#route-summary').textContent, /3.*3.*1.*gap/i);
   assert.equal(p.doc.querySelector('#route-more').hidden, true);
@@ -327,4 +331,36 @@ test('an empty subsequent current response clears old map markers as well as tab
   p.tables.gps_truck_status = []; await p.poll();
   assert.equal(p.doc.querySelectorAll('#gps-current-map .leaflet-overlay-pane path').length, 0);
   assert.match(p.doc.querySelector('#gps-current-body').textContent, /no trucks/i);
+});
+
+test('admin saves a truck with an optional fuel rate and rejects a non-positive one', async t => {
+  const p = await page(t);
+  p.fill('truck-plate', 'NEW123'); p.fill('truck-name', 'New'); p.fill('truck-fuel-rate', '4.5'); p.submit('truck-form'); await settle();
+  assert.deepEqual(p.calls[0], { name: 'gps_save_truck', args: { p_truck: { plate_number: 'NEW123', name: 'New', is_active: true, fuel_rate_km_per_l: 4.5 } } });
+  p.fill('truck-plate', 'NEW124'); p.fill('truck-fuel-rate', '0'); p.submit('truck-form'); await settle();
+  assert.equal(p.calls.length, 1, 'an invalid fuel rate must not reach the server');
+});
+
+test('route load renders estimated fuel and clears it when the selection changes', async t => {
+  const p = await page(t, { rpc: async name => name === 'gps_fuel_estimate'
+    ? { data: { distance_km: 61.7, fuel_rate_km_per_l: 5, estimated_liters: 12.34 }, error: null }
+    : { data: { points: [point(1, '03:00:00')], total_count: 1, next_offset: null, snapshot_id: 1, as_of: '2026-11-10T04:00:00Z' }, error: null } });
+  p.fill('route-truck', '1'); p.fill('route-date', '2026-11-10'); p.submit('route-form'); await settle();
+  const fuel = p.doc.querySelector('#fuel-summary');
+  assert.match(fuel.textContent, /Estimated fuel: 12\.34 L/);
+  assert.match(fuel.textContent, /61\.7 km/);
+  assert.match(fuel.textContent, /5 km\/L/);
+  p.fill('route-truck', ''); await settle();
+  assert.equal(p.doc.querySelector('#fuel-summary').textContent, '');
+});
+
+test('fuel estimate without a rate shows distance and a setup hint', async t => {
+  const p = await page(t, { rpc: async name => name === 'gps_fuel_estimate'
+    ? { data: { distance_km: 61.7, fuel_rate_km_per_l: null, estimated_liters: null }, error: null }
+    : { data: { points: [point(1, '03:00:00')], total_count: 1, next_offset: null, snapshot_id: 1, as_of: '2026-11-10T04:00:00Z' }, error: null } });
+  p.fill('route-truck', '1'); p.fill('route-date', '2026-11-10'); p.submit('route-form'); await settle();
+  const fuel = p.doc.querySelector('#fuel-summary').textContent;
+  assert.match(fuel, /Recorded GPS distance: 61\.7 km/);
+  assert.match(fuel, /fuel consumption rate/i);
+  assert.doesNotMatch(fuel, /Estimated fuel/);
 });

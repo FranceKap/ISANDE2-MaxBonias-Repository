@@ -7,6 +7,8 @@ Open **Trucks & GPS** from the dashboard to register a truck, enroll the device 
 
 The receiver uses `https://zthgjppxrhpcxwfxkwcf.supabase.co/functions/v1/gps-ingest/<device-token>`. It accepts Traccar GET/form POST and uses device credentials rather than an admin login. Truck locations refresh every 15 seconds while the page is visible; fixes older than five minutes are stale. Route history uses Philippine calendar dates, pagination and visible gaps. GPS history is retained for 30 days; payroll is calculated separately.
 
+Each truck can have an optional fuel-consumption rate (km per litre). When a route is loaded, the recorded GPS distance for that Philippine date (fixes within 100 m accuracy) is divided by the rate to show an estimated fuel use in the **Recorded route** panel. Trucks without a rate show the recorded distance and a hint to set one.
+
 Deployment requires the two timestamped `truck_gps` migrations and the `gps-ingest` Edge Function. Its gateway JWT check is disabled only because the function/database enforce per-device authentication. The local `supabase/config.toml` records this setting. Actual phone/background delivery must be verified on the installed client.
 
 ## Project structure
@@ -110,7 +112,7 @@ This scope handles **ordinary daytime workdays**. Holiday/rest-day premiums, nig
 
 Trip changes invalidate pending payroll; refresh before payment. The first payment verifies that **all drivers** in the period are up to date, then locks that period against trip changes and regeneration. Remaining saved pending records can still be marked paid. Repeating a payment request does not duplicate the payment. Create requests carry an entry key so a retry does not create a second trip. Historical payroll is displayed and paid as saved, never recalculated using current rates.
 
-Financial mutations share a PostgreSQL transaction advisory lock, appropriate for this small app. Staff have read access through RLS but cannot bypass the RPCs to overwrite pay amounts or unlock paid periods. Drivers, trucks and phones can be deleted only while they have no history; trips, payroll, GPS positions and deducted cash advances are always kept.
+Financial mutations share a PostgreSQL transaction advisory lock, appropriate for this small app. Staff have read access through RLS but cannot bypass the RPCs to overwrite pay amounts or unlock paid periods. Trucks and phones can be deleted only while they have no history; trips, payroll, GPS positions and deducted cash advances are always kept. Drivers are archived rather than hard-deleted: set them Inactive first, then delete, and they leave the roster while their full record is written to the audit log.
 
 Mark Paid submits the saved `payment_version` and reviewed net amount as well as the record ID. Recalculation in another tab invalidates that review. Every pending driver's net pay must be nonnegative before the first payment. A successful payment followed by a failed reload clears stale totals and disables actions/export until the page is reloaded.
 
@@ -126,7 +128,7 @@ Statutory deductions (SSS, PhilHealth, Pag-IBIG, withholding tax) are intentiona
 
 ### Audit log
 
-Database triggers record every insert, change and delete on drivers, trips, payroll periods and records, cash advances, pay rates, trucks, GPS phones and staff access: who did it, when, and the fields that changed. Admins view it on **Audit log**; nobody can edit or delete entries from the app. The dashboard also listens to Supabase Realtime and refreshes within seconds of a change (with a 30-second fallback).
+Database triggers record every insert, change and delete on drivers, trips, payroll periods and records, cash advances, pay rates, trucks, GPS phones and staff access: who did it, when, and the fields that changed. Admins view it on **Audit log**; nobody can edit or delete entries from the app. Deleting an inactive driver archives it and writes a full snapshot (identity, license, hire date, and lifetime trip count, distance and net pay) so the driver's record stays available for record-keeping. The dashboard also listens to Supabase Realtime and refreshes within seconds of a change (with a 30-second fallback).
 
 ### Verification
 

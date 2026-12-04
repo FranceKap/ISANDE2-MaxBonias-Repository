@@ -22,7 +22,8 @@
         .map(([key, [before, after]]) => `${label(key)}: ${show(before)} → ${show(after)}`);
     }
     const pick = ['employee_id', 'first_name', 'last_name', 'trip_date', 'origin', 'destination', 'status', 'amount', 'date_given',
-      'start_date', 'end_date', 'net_pay', 'effective_from', 'hourly_rate', 'plate_number', 'name', 'identifier', 'label', 'username', 'role', 'active'];
+      'start_date', 'end_date', 'net_pay', 'effective_from', 'hourly_rate', 'plate_number', 'name', 'identifier', 'label', 'username', 'role', 'active',
+      'trip_count', 'distance_km', 'license_number', 'gender', 'date_of_hire', 'birth_date', 'license_expiry'];
     return pick.filter(key => key in changes).map(key => `${label(key)}: ${show(changes[key])}`);
   }
 

@@ -153,7 +153,7 @@
 
   async function fetchRoster() {
     const [driverRows, tripRows] = await Promise.all([
-      ui.allRows(() => rosterClient.from('drivers').select('*').order('id')),
+      ui.allRows(() => rosterClient.from('drivers').select('*').is('deleted_at', null).order('id')),
       ui.allRows(() => rosterClient.from('trips').select('driver_id,status,distance_km').order('id')),
     ]);
     drivers = driverRows;
@@ -230,7 +230,7 @@
       ui.message(profileMessage, 'No driver selected. Return to the roster and choose a driver.', true);
       return;
     }
-    const { data: driver, error } = await client.from('drivers').select('*').eq('id', detailId).maybeSingle();
+    const { data: driver, error } = await client.from('drivers').select('*').eq('id', detailId).is('deleted_at', null).maybeSingle();
     if (error) throw new Error(error.message);
     if (!driver) {
       ui.message(profileMessage, 'Driver not found. The driver may have been removed from the roster.', true);
@@ -261,9 +261,13 @@
     });
     remove?.addEventListener('click', async () => {
       const name = fullName(profileDriver);
-      if (!window.confirm(`Delete ${name} (${profileDriver.employee_id}) permanently?
+      if (profileDriver.employment_status !== 'inactive') {
+        ui.message(profileMessage, 'Only inactive drivers can be deleted. Set the driver to Inactive first.', true);
+        return;
+      }
+      if (!window.confirm(`Delete ${name} (${profileDriver.employee_id})?
 
-This cannot be undone. Drivers with trips, payroll or GPS history cannot be deleted; set them to Inactive instead.`)) return;
+This archives the driver from the roster. Their trips, payroll and history are kept in the audit log.`)) return;
       remove.disabled = true;
       ui.message(profileMessage, 'Deleting driver…');
       const { error } = await client.rpc('delete_driver', { p_id: profileDriver.id });
