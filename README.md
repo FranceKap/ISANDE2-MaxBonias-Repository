@@ -3,7 +3,7 @@ Trucking management system for GoKyzer Trucking (ISANDE2)
 
 ## Phone GPS tracking
 
-Open **Trucks & GPS** from the dashboard to register a truck, enroll the device identifier shown in Traccar Client, and assign its driver. The page shows a private Server URL once; enter it in **Traccar Client**, grant background location access, enable offline buffering and start reporting. Rotation invalidates the old URL. Keep the complete URL private.
+Open **Trucks & GPS** from the dashboard to register a truck, enroll the device identifier shown in Traccar Client, and assign its driver. A driver is required every time a phone is enrolled or reassigned; phones saved earlier without one keep reporting until their next save. The page shows a private Server URL once; enter it in **Traccar Client**, grant background location access, enable offline buffering and start reporting. Rotation invalidates the old URL. Keep the complete URL private.
 
 The receiver uses `https://zthgjppxrhpcxwfxkwcf.supabase.co/functions/v1/gps-ingest/<device-token>`. It accepts Traccar GET/form POST and uses device credentials rather than an admin login. Truck locations refresh every 15 seconds while the page is visible; fixes older than five minutes are stale. Route history uses Philippine calendar dates, pagination and visible gaps. GPS history is retained for 30 days; payroll is calculated separately.
 

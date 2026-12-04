@@ -141,7 +141,7 @@
                 <label>Traccar device identifier<input id="device-identifier" maxlength="128" autocomplete="off" required /></label>
                 <label>Phone label<input id="device-label" maxlength="100" autocomplete="off" required /></label>
                 <label>Assign to truck<select id="device-truck" required><option value="">Choose a truck</option></select></label>
-                <label>Assign existing driver (optional)<select id="device-driver"><option value="">No driver assigned</option></select></label>
+                <label>Assign driver<select id="device-driver" required><option value="">Choose a driver</option></select></label>
                 <button type="submit" class="gps-primary">Enroll / reassign / rotate URL</button>
                 <button id="disable-device" type="button" class="gps-danger" disabled>Disable selected phone</button>
                 <button id="delete-device" type="button" class="gps-danger" disabled>Delete selected phone</button>
@@ -162,7 +162,7 @@
             <h2 id="phone-setup-title" class="panel-title">Set up Traccar Client on the phone</h2>
             <ol class="gps-setup">
               <li>Install <a href="https://www.traccar.org/client/" target="_blank" rel="noopener noreferrer">Traccar Client</a>. Open it and find its device identifier.</li>
-              <li>Ask an administrator to enroll that exact identifier and assign the truck and optional existing driver.</li>
+              <li>Ask an administrator to enroll that exact identifier and assign the truck and the driver who uses the phone.</li>
               <li>Copy the one-time Server URL into the phone’s Server URL setting. Keep the complete URL, including its final private token path, private.</li>
               <li>Allow precise location and background location. Enable offline buffering and adjust battery restrictions so the phone can report in the background.</li>
               <li>Set <strong>Distance</strong> to <strong>1 meter</strong> and <strong>Accuracy</strong> to <strong>High</strong>, so the phone reports every meter the truck moves. Keep a <strong>Frequency</strong> of about 60 seconds so a parked truck still checks in. Then start reporting, and verify that a real phone fix reaches this page before relying on background tracking.</li>

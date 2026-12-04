@@ -73,7 +73,7 @@
     options($('route-truck'), trucks, row => `${row.plate_number} · ${row.name}`, 'Choose a truck');
     options($('device-truck'), trucks, row => `${row.plate_number} · ${row.name}${row.is_active ? '' : ' (disabled)'}`, 'Choose a truck');
     options($('device-id'), devices, row => `${row.identifier}${row.enabled ? '' : ' (disabled)'}`, 'Enroll a new phone');
-    options($('device-driver'), result[2], row => `${row.first_name} ${row.last_name} (${row.employee_id})`, 'No driver assigned');
+    options($('device-driver'), result[2], row => `${row.first_name} ${row.last_name} (${row.employee_id})`, 'Choose a driver');
     $('device-body').replaceChildren();
     for (const row of devices) {
       const tr = document.createElement('tr');
@@ -132,6 +132,7 @@
       const device = { identifier: $('device-identifier').value.trim(), label: $('device-label').value.trim(),
         truck_id: id($('device-truck').value), driver_id: $('device-driver').value ? id($('device-driver').value) : null };
       if ($('device-id').value) device.device_id = id($('device-id').value);
+      if (!device.driver_id) throw new ShownError('Choose the driver who uses this phone.');
       if (!device.identifier || !device.truck_id || (device.device_id !== undefined && !device.device_id)) throw new Error('Invalid form');
       const { data, error } = await client.rpc('gps_pair_device', { p_device: device });
       if (error) {

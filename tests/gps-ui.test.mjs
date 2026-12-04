@@ -139,7 +139,7 @@ test('new pairing failure clears the previous URL and sanitizes server errors', 
   const p = await page(t, { rpc: async () => ++attempts === 1
     ? { data: { device_id: 4, epoch_id: 10, token }, error: null }
     : { data: null, error: { message: `conflict includes ${token}` } } });
-  p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.submit('device-form'); await settle();
+  p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.fill('device-driver', '9'); p.submit('device-form'); await settle();
   assert.match(p.doc.querySelector('#device-server-url').value, /gps-ingest\/a{64}$/);
   p.submit('device-form'); await settle();
   assert.equal(p.doc.querySelector('#device-server-url').value, '');
@@ -148,7 +148,7 @@ test('new pairing failure clears the previous URL and sanitizes server errors', 
 });
 
 test('URL is cleared when page becomes hidden or page is left', async t => {
-  const p = await page(t); p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.submit('device-form'); await settle();
+  const p = await page(t); p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.fill('device-driver', '9'); p.submit('device-form'); await settle();
   Object.defineProperty(p.doc, 'hidden', { configurable: true, value: true });
   p.doc.dispatchEvent(new p.window.Event('visibilitychange'));
   assert.equal(p.doc.querySelector('#device-server-url').value, '');
@@ -161,11 +161,11 @@ test('URL is cleared when page becomes hidden or page is left', async t => {
 
 test('unsafe project URL prevents enrollment and unknown pairing responses expose no secret', async t => {
   const p = await page(t, { project: 'https://attacker.example/path?bad=yes' });
-  p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.submit('device-form'); await settle();
+  p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.fill('device-driver', '9'); p.submit('device-form'); await settle();
   assert.equal(p.calls.length, 0);
   assert.equal(p.doc.querySelector('#device-server-url').value, '');
   const q = await page(t, { rpc: async () => ({ data: { token }, error: null }) });
-  q.fill('device-identifier', 'phone'); q.fill('device-truck', '1'); q.submit('device-form'); await settle();
+  q.fill('device-identifier', 'phone'); q.fill('device-truck', '1'); q.fill('device-driver', '9'); q.submit('device-form'); await settle();
   assert.equal(q.doc.querySelector('#device-server-url').value, '');
   assert.match(q.doc.querySelector('#gps-admin-message').textContent, /unknown|confirm|rotate/i);
 });
@@ -176,7 +176,11 @@ test('admin updates/disables a truck and reassigns/rotates/disables existing dev
   p.doc.querySelector('#truck-active').checked = false; p.submit('truck-form'); await settle();
   assert.deepEqual(p.calls[0], { name: 'gps_save_truck', args: { p_truck: { id: 1, plate_number: 'ABC123', name: 'Renamed', is_active: false } } });
   p.fill('device-id', '4'); p.fill('device-truck', '1'); p.fill('device-driver', ''); p.submit('device-form'); await settle();
-  assert.deepEqual(p.calls[1], { name: 'gps_pair_device', args: { p_device: { device_id: 4, identifier: 'phone-17', label: 'Work phone', truck_id: 1, driver_id: null } } });
+  assert.equal(p.calls.length, 1, 'no pairing call without a driver');
+  assert.match(p.doc.querySelector('#gps-admin-message').textContent, /Choose the driver/);
+  assert.equal(p.doc.querySelector('#device-driver').required, true);
+  p.fill('device-driver', '9'); p.submit('device-form'); await settle();
+  assert.deepEqual(p.calls[1], { name: 'gps_pair_device', args: { p_device: { device_id: 4, identifier: 'phone-17', label: 'Work phone', truck_id: 1, driver_id: 9 } } });
   p.click('disable-device'); await settle();
   assert.deepEqual(p.calls[2], { name: 'gps_disable_device', args: { p_device_id: 4 } });
   assert.equal(p.doc.querySelector('#device-server-url').value, '');
@@ -272,7 +276,7 @@ test('dashboard fetches real truck status and provides tracking link and table f
 test('late credential responses after a hidden/resumed page stay cleared', async t => {
   let resolvePair;
   const p = await page(t, { rpc: () => new Promise(resolve => { resolvePair = resolve; }) });
-  p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.submit('device-form'); await settle();
+  p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.fill('device-driver', '9'); p.submit('device-form'); await settle();
   Object.defineProperty(p.doc, 'hidden', { configurable: true, value: true });
   p.doc.dispatchEvent(new p.window.Event('visibilitychange'));
   Object.defineProperty(p.doc, 'hidden', { configurable: true, value: false });
@@ -310,7 +314,7 @@ test('accepted pairing with failed metadata reload retains a clearable copyable 
   let paired = false;
   const p = await page(t, { rpc: async () => { paired = true; return { data: { device_id: 4, epoch_id: 10, token }, error: null }; },
     read: async table => paired && table === 'gps_devices' ? { data: null, error: { message: 'offline' } } : undefined });
-  p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.submit('device-form'); await settle();
+  p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.fill('device-driver', '9'); p.submit('device-form'); await settle();
   assert.match(p.doc.querySelector('#gps-admin-message').textContent, /accepted.*reload failed/i);
   assert.equal(p.doc.querySelector('#truck-plate').disabled, true);
   p.click('copy-server-url'); await settle();
@@ -320,7 +324,7 @@ test('accepted pairing with failed metadata reload retains a clearable copyable 
 
 test('malformed returned credentials are never displayed as a usable URL', async t => {
   const p = await page(t, { rpc: async () => ({ data: { device_id: 4, epoch_id: 10, token: 'Z'.repeat(64) }, error: null }) });
-  p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.submit('device-form'); await settle();
+  p.fill('device-identifier', 'phone'); p.fill('device-truck', '1'); p.fill('device-driver', '9'); p.submit('device-form'); await settle();
   assert.equal(p.doc.querySelector('#device-server-url').value, '');
   assert.match(p.doc.querySelector('#gps-admin-message').textContent, /could not confirm/i);
 });
