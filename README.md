@@ -7,6 +7,8 @@ Open **Trucks & GPS** from the dashboard to register a truck, enroll the device 
 
 The receiver uses `https://zthgjppxrhpcxwfxkwcf.supabase.co/functions/v1/gps-ingest/<device-token>`. It accepts Traccar GET/form POST and uses device credentials rather than an admin login. Truck locations refresh every 15 seconds while the page is visible; fixes older than five minutes are stale. Route history uses Philippine calendar dates, pagination and visible gaps. GPS history is retained for 30 days; payroll is calculated separately.
 
+Phones are set up in Traccar Client with a **1 meter** distance and **High** accuracy, so a fix is sent for every meter the truck moves (about once a second at road speed), with a 60-second frequency as a fallback while parked. This uses more battery and data than the earlier 60-meter setting. The receiver accepts up to 120 fixes per phone per minute, which covers this rate. The setting lives on each phone, so existing phones must be changed by hand.
+
 Each truck can have an optional fuel-consumption rate (km per litre). When a route is loaded, the recorded GPS distance for that Philippine date (fixes within 100 m accuracy) is divided by the rate to show an estimated fuel use in the **Recorded route** panel. Trucks without a rate show the recorded distance and a hint to set one.
 
 Deployment requires the two timestamped `truck_gps` migrations and the `gps-ingest` Edge Function. Its gateway JWT check is disabled only because the function/database enforce per-device authentication. The local `supabase/config.toml` records this setting. Actual phone/background delivery must be verified on the installed client.
